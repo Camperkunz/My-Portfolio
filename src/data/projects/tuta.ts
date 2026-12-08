@@ -6,14 +6,18 @@ import { Project } from "@/types/portfolio";
 const tuta: Project = {
     id: "tuta-georgian-kitchen",
     title: "TUTA Family Georgian Cuisine — Redesign & Rebuild",
-    year: "2025",
-    category: "Website redesign",
-    sector: "Food & hospitality",
+    year: "2026",
+    category: "Freelance",
+    sector: "Food delivery · Online ordering",
+    client: "TUTA Family Georgian Cuisine",
+    location: "Ottawa, Canada",
+    timeline: "3 weeks",
+    platform: "PHP + MySQL",
+    role: "Redesign, back-end & security",
     imageUrl: "/tuta/after-home.webp",
     shortDescription:
         "A new look and a rebuilt back end for a family restaurant's live ordering site, with an admin panel they run from their phone.",
     // ...images, year, category, sector, client, location, timeline, platform
-    role: "Redesign, back-end & security",
     goal: "Give a family restaurant a site that looks like their food, takes payments safely, and doesn't need a developer for everyday changes.",
     brief:
         "Took over a live PHP ordering site built by someone else and reworked it in three weeks: a full redesign, a rebuilt checkout and payment flow, and a new admin panel.",
