@@ -46,6 +46,17 @@ export interface ProjectMedia {
 }
 
 /**
+ * One before/after pair for the comparison slider on a redesign case study.
+ * Both shots should share the same aspect ratio so the slider lines them up.
+ */
+export interface ProjectComparison {
+  /** Short tab label, e.g. "Home page". */
+  label: string;
+  before: ProjectMedia;
+  after: ProjectMedia;
+}
+
+/**
  * Case-study contract.
  *
  * Copy is intentionally short: `goal` is the single statement a reader should
@@ -79,6 +90,8 @@ export interface Project {
   /** Exactly three metrics. */
   metrics: ProjectMetric[];
   gallery?: ProjectMedia[];
+  /** Before/after pairs for redesigns, shown as a comparison slider. */
+  comparison?: ProjectComparison[];
   techStack: string[];
   imageUrl: string;
   thumbnailImageUrl?: string;

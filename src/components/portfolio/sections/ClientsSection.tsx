@@ -6,7 +6,8 @@ import { imgSize } from "@/data/imageDimensions";
  *
  * The heading is deliberately reduced to the small mono kicker used by the other
  * sections, so the block reads as a quiet divider instead of a full section.
- * On phones the four logos sit in a 2x2 grid; from `sm` they become one row.
+ * On phones the logos sit in a two-column grid (an odd last one spans both
+ * columns, so it stays centred); from `sm` they become one row.
  *
  * The logos are forced to a white silhouette (`brightness-0 invert`) so that a
  * black monogram, a blue wordmark and a white one all read with the same weight
@@ -19,7 +20,7 @@ export default function ClientsSection() {
         Clients & partners
       </h2>
 
-      <ul className="grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8 md:gap-x-12 lg:gap-x-14">
+      <ul className="grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 [&>li:last-child:nth-child(odd)]:col-span-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8 md:gap-x-12 lg:gap-x-14">
         {clients.map((client) => {
           // Intrinsic size keeps the aspect ratio while CSS fixes the height,
           // so the strip never shifts layout while the logos load.

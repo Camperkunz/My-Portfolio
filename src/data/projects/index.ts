@@ -9,6 +9,7 @@ import advocacyCaot from "./advocacy-caot";
 import notificationsApp from "./notifications-app";
 import findYourSpot from "./find-your-spot";
 import dianaWedding from "./diana-wedding";
+import tuta from "./tuta";
 
 // Order here controls display order across the site.
 // The first FEATURED_COUNT entries also fill the two rows of the home page grid
@@ -16,6 +17,7 @@ import dianaWedding from "./diana-wedding";
 export const projects: Project[] = [
     uniqueEcommerce,
     dianaWedding,
+    tuta,
     findYourSpot,
     cicanCampusLivingLabs,
     portfolio,

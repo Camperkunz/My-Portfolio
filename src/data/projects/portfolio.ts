@@ -44,7 +44,7 @@ const portfolio: Project = {
     ],
     techStack: ["React", "TypeScript", "Tailwind CSS", "Vite", "Vercel"],
     githubUrl: "https://github.com/Camperkunz/My-Portfolio",
-    featured: true,
+    featured: false,
 };
 
 export default portfolio;

@@ -6,10 +6,13 @@ import {
   SiFigma,
   SiHtml5,
   SiJavascript,
+  SiMysql,
   SiNextdotjs,
+  SiPhp,
   SiReact,
   SiSanity,
   SiShopify,
+  SiSquare,
   SiSquarespace,
   SiTailwindcss,
   SiTypescript,
@@ -43,6 +46,9 @@ const techIcons: Record<string, ReactElement> = {
   Vite: <SiVite />,
   Vercel: <SiVercel />,
   Liquid: <SiShopify />,
+  PHP: <SiPhp />,
+  MySQL: <SiMysql />,
+  "Square API": <SiSquare />,
   AI: <Sparkles />,
 };
 

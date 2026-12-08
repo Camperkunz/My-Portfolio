@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Github, MessageCircl
 
 import Layout from "@/components/portfolio/Layout";
 import MoreProjectsCard from "@/components/portfolio/project/MoreProjectsCard";
+import ProjectComparison from "@/components/portfolio/project/ProjectComparison";
 import ProjectLightbox from "@/components/portfolio/project/ProjectLightbox";
 import ProjectMeta from "@/components/portfolio/project/ProjectMeta";
 import ProjectMetrics from "@/components/portfolio/project/ProjectMetrics";
@@ -278,6 +279,23 @@ export default function ProjectPage() {
           </ol>
         </section>
 
+        {project.comparison && project.comparison.length > 0 && (
+          <section
+            aria-labelledby="project-comparison"
+            className="mt-12 grid gap-6 border-t border-border/60 pt-12 md:grid-cols-12 md:gap-12"
+          >
+            <div className="md:col-span-4">
+              <h2 id="project-comparison" className={labelClass}>
+                Before / after
+              </h2>
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                The same screens before and after the redesign.
+              </p>
+            </div>
+            <ProjectComparison pairs={project.comparison} />
+          </section>
+        )}
+
         {galleryCount > 0 && (
           <section aria-labelledby="project-gallery" className="mt-20 border-t border-border/60 pt-12">
             <h2 id="project-gallery" className={labelClass}>
@@ -287,7 +305,8 @@ export default function ProjectPage() {
               Open any image for a larger view — arrow keys move between shots.
             </p>
 
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {/* An odd last shot spans both columns instead of leaving a hole. */}
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
               {gallery.map((item, index) => {
                 const dimensions = imageDimensions[item.src];
 

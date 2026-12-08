@@ -15,6 +15,11 @@ export const clients: Client[] = [
     url: "https://dianavoloshina.com",
   },
   {
+    name: "TUTA Family Georgian Cuisine",
+    logo: "/logos/tuta-logo-white.webp",
+    url: "https://tuta-ottawa.com",
+  },
+  {
     name: "CICan",
     logo: "/logos/cican-logo.webp",
     url: "https://www.collegesinstitutes.ca/",

@@ -366,7 +366,7 @@ export default function ServicesPage() {
         <h2 id="clients-title" className="shrink-0 font-mono text-xs uppercase tracking-[0.3em] text-accent/80">
           Clients & partners
         </h2>
-        <ul className="grid grid-cols-2 items-center justify-items-start gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12">
+        <ul className="grid grid-cols-2 items-center justify-items-start gap-x-8 gap-y-6 [&>li:last-child:nth-child(odd)]:col-span-2 sm:flex sm:flex-wrap sm:gap-x-12">
           {clients.map((client) => {
             const size = imgSize(client.logo);
             return (

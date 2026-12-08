@@ -10,8 +10,8 @@ const CATEGORIES = ["Work", "Freelance", "Personal", "Study"];
 const wordCount = (text: string) => text.trim().split(/\s+/).length;
 
 describe("project case-study data", () => {
-  it("ships all nine case studies with unique ids", () => {
-    expect(projects).toHaveLength(9);
+  it("ships all ten case studies with unique ids", () => {
+    expect(projects).toHaveLength(10);
 
     const ids = projects.map((project) => project.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -33,8 +33,9 @@ describe("project case-study data", () => {
     expect(wordCount(project.challenge)).toBeLessThanOrEqual(35);
     expect(wordCount(project.outcome)).toBeLessThanOrEqual(35);
 
-    expect(project.approach).toHaveLength(3);
-    expect(new Set(project.approach).size).toBe(3);
+    expect(project.approach.length).toBeGreaterThanOrEqual(3);
+    expect(project.approach.length).toBeLessThanOrEqual(5);
+    expect(new Set(project.approach).size).toBe(project.approach.length);
 
     for (const step of project.approach) {
       expect(step.trim().length).toBeGreaterThan(0);
@@ -64,7 +65,7 @@ describe("project case-study data", () => {
     const gallery = project.gallery ?? [];
 
     expect(gallery.length).toBeGreaterThanOrEqual(2);
-    expect(gallery.length).toBeLessThanOrEqual(3);
+    expect(gallery.length).toBeLessThanOrEqual(8);
     expect(new Set(gallery.map((item) => item.src)).size).toBe(gallery.length);
 
     for (const item of gallery) {
@@ -75,6 +76,26 @@ describe("project case-study data", () => {
       expect(item.src).not.toBe(project.imageUrl);
     }
   });
+
+  it.each(projects.filter((project) => project.comparison?.length))(
+    "$id pairs before/after shots of the same shape",
+    (project) => {
+      const labels = project.comparison!.map((pair) => pair.label);
+      expect(new Set(labels).size).toBe(labels.length);
+
+      for (const pair of project.comparison!) {
+        for (const shot of [pair.before, pair.after]) {
+          expect(shot.alt.trim().length).toBeGreaterThanOrEqual(15);
+          expect(imageDimensions[shot.src], `${shot.src} has no registered dimensions`).toBeDefined();
+          expect(existsSync(path.join(process.cwd(), "public", shot.src))).toBe(true);
+        }
+
+        const before = imageDimensions[pair.before.src];
+        const after = imageDimensions[pair.after.src];
+        expect(before.w / before.h).toBeCloseTo(after.w / after.h, 2);
+      }
+    },
+  );
 
   it("uses every gallery image exactly once across the site", () => {
     const seen = new Set<string>();
