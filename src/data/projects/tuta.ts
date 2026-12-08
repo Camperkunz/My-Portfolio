@@ -14,10 +14,10 @@ const tuta: Project = {
     timeline: "3 weeks",
     platform: "PHP + MySQL",
     role: "Redesign, back-end & security",
-    imageUrl: "/tuta/after-home.webp",
+    thumbnailImageUrl: "/tuta/cover.webp",
+    imageUrl: "/tuta/cover.webp",
     shortDescription:
         "A new look and a rebuilt back end for a family restaurant's live ordering site, with an admin panel they run from their phone.",
-    // ...images, year, category, sector, client, location, timeline, platform
     goal: "Give a family restaurant a site that looks like their food, takes payments safely, and doesn't need a developer for everyday changes.",
     brief:
         "Took over a live PHP ordering site built by someone else and reworked it in three weeks: a full redesign, a rebuilt checkout and payment flow, and a new admin panel.",
@@ -26,7 +26,7 @@ const tuta: Project = {
     approach: [
         "Prices and payments are verified on the server before an order is accepted",
         "Logins, forms and uploads protected to current security standards",
-        "A new admin panel for orders, the menu and every page of the site",
+        "A new admin panel for orders, the menu and every page of the site built on PHP and MySQL, with a mobile-first design",
         "A redesign built around Georgian motifs, landscape video and the family's own dishes",
     ],
     outcome:
