@@ -5,37 +5,32 @@ import { Project } from "@/types/portfolio";
 // The inherited site had no working admin: the panel is described as new.
 const tuta: Project = {
     id: "tuta-georgian-kitchen",
-    title: "TUTA Family Georgian Cuisine — Redesign & Secure Rebuild",
+    title: "TUTA Family Georgian Cuisine — Redesign & Rebuild",
+    year: "2025",
+    category: "Website redesign",
+    sector: "Food & hospitality",
+    imageUrl: "/tuta/after-home.webp",
     shortDescription:
-        "A redesign and security rebuild of a live ordering site: server-side pricing, verified payments and an admin panel built from scratch.",
-    thumbnailImageUrl: "/tuta/cover.webp",
-    imageUrl: "/tuta/cover.webp",
-    year: "2026",
-    category: "Freelance",
-    sector: "Food delivery · Online ordering",
-    client: "TUTA Family Georgian Cuisine",
-    location: "Ottawa, Canada",
-    timeline: "3 weeks",
-    platform: "PHP + MySQL",
+        "A new look and a rebuilt back end for a family restaurant's live ordering site, with an admin panel they run from their phone.",
+    // ...images, year, category, sector, client, location, timeline, platform
     role: "Redesign, back-end & security",
-    goal: "Take over a live ordering site built by someone else, close its security gaps, and give the family a site they can run themselves.",
+    goal: "Give a family restaurant a site that looks like their food, takes payments safely, and doesn't need a developer for everyday changes.",
     brief:
-        "A rework of an inherited PHP site: a new design, a hardened checkout and payment flow, and an admin panel built from scratch.",
+        "Took over a live PHP ordering site built by someone else and reworked it in three weeks: a full redesign, a rebuilt checkout and payment flow, and a new admin panel.",
     challenge:
-        "The inherited code mixed everything into a few huge files, left checkout and payments under-protected, and gave the family no real way to manage orders, the menu or the site.",
+        "The inherited code was hard to maintain and extend, and the family had no way to manage orders, the menu or the site without outside help.",
     approach: [
-        "Moved pricing server-side and verified every Square payment webhook",
-        "Hardened logins, sessions, forms, uploads and security headers",
-        "Built an admin from scratch for orders, the menu and site content",
-        "Redesigned the site with Georgian motifs, video and real dishes",
-        "Covered it with 330+ automated checks, including attack simulations",
+        "Prices and payments are verified on the server before an order is accepted",
+        "Logins, forms and uploads protected to current security standards",
+        "A new admin panel for orders, the menu and every page of the site",
+        "A redesign built around Georgian motifs, landscape video and the family's own dishes",
     ],
     outcome:
         "The family runs orders, the menu and the whole website from their phone, and every payment is checked against the real price before the kitchen is notified.",
     metrics: [
         { value: "330+", label: "automated security and admin checks" },
-        { value: "70", label: "commits reworking inherited code" },
-        { value: "100%", label: "of orders priced on the server" },
+        { value: "Full", label: "control of orders, the menu and site content" },
+        { value: "52 → 97", label: "Lighthouse performance score on mobile" },
     ],
     comparison: [
         {
