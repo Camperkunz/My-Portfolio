@@ -31,6 +31,32 @@ const tuta: Project = {
     ],
     outcome:
         "The family runs orders, the menu and the whole website from their phone, and every payment is checked against the real price before the kitchen is notified.",
+    deepDive: [
+        {
+            title: "Improve it, don't rewrite it",
+            body: "The site was taking orders every day, so a rewrite in a new framework would have meant weeks without a safe way back. I kept PHP and MySQL, reworked the code in small steps and tested each one on a copy of the live site before it went out.",
+        },
+        {
+            title: "The server sets the price",
+            body: "The browser sends only dishes and quantities, never prices. The server rebuilds the order from the menu in the database, checks the order minimum and only then creates the Square payment. Square's confirmation is verified before the kitchen hears about the order.",
+        },
+        {
+            title: "One order, one set of messages",
+            body: "Every paid order reaches the family on Telegram and by email, and the customer gets a confirmation. Payment services can report the same payment more than once, so sending is guarded by a database lock: each order sends its messages exactly once.",
+        },
+        {
+            title: "An admin for the owner, not a developer",
+            body: "Texts, photos, opening hours, prices and menu tabs come from the database and are edited from a phone. A dish can sit in several menu tabs, tabs are reordered by drag and drop, removals can be undone, and errors are always shown in plain words.",
+        },
+        {
+            title: "A faster first screen: 52 → 97",
+            body: "The logo shows at once and is served in smaller sizes, the hero video is skipped on slow connections and Data Saver, analytics load only once the page is idle, and the font request and video posters were slimmed down.",
+        },
+        {
+            title: "Checked before every release",
+            body: "More than 330 automated checks run before each deploy: browser tests of ordering and the admin with Playwright, plus security checks, all against a local copy of the live site.",
+        },
+    ],
     metrics: [
         { value: "330+", label: "automated security and admin checks" },
         { value: "Full", label: "control of orders, the menu and site content" },

@@ -9,6 +9,7 @@ import ProjectLightbox from "@/components/portfolio/project/ProjectLightbox";
 import ProjectMeta from "@/components/portfolio/project/ProjectMeta";
 import ProjectMetrics from "@/components/portfolio/project/ProjectMetrics";
 import ProjectTechStack from "@/components/portfolio/project/ProjectTechStack";
+import Accordion from "@/components/portfolio/services/Accordion";
 import { navigateToSection } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { imageDimensions } from "@/data/imageDimensions";
@@ -340,6 +341,29 @@ export default function ProjectPage() {
                 );
               })}
             </ul>
+          </section>
+        )}
+
+        {project.deepDive && project.deepDive.length > 0 && (
+          <section
+            aria-labelledby="project-deep-dive"
+            className="mt-20 grid gap-6 border-t border-border/60 pt-12 md:grid-cols-12 md:gap-12"
+          >
+            <div className="md:col-span-4">
+              <h2 id="project-deep-dive" className={labelClass}>
+                Under the hood
+              </h2>
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                For the curious: the decisions behind the work.
+              </p>
+            </div>
+            <div className="divide-y divide-border/50 rounded-2xl border border-border/50 bg-card/30 backdrop-blur-md md:col-span-8">
+              {project.deepDive.map((item) => (
+                <Accordion key={item.title} title={item.title}>
+                  <p className="max-w-2xl text-base leading-relaxed text-foreground/80">{item.body}</p>
+                </Accordion>
+              ))}
+            </div>
           </section>
         )}
 

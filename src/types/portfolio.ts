@@ -49,6 +49,13 @@ export interface ProjectMedia {
  * One before/after pair for the comparison slider on a redesign case study.
  * Both shots should share the same aspect ratio so the slider lines them up.
  */
+/** One technical decision, folded away under "Under the hood". */
+export interface ProjectDeepDive {
+  title: string;
+  /** What was decided and why, in two or three sentences. */
+  body: string;
+}
+
 export interface ProjectComparison {
   /** Short tab label, e.g. "Home page". */
   label: string;
@@ -87,6 +94,8 @@ export interface Project {
   /** Exactly three short, scannable actions. */
   approach: string[];
   outcome: string;
+  /** Optional extra layer for curious readers: the decisions behind the work. */
+  deepDive?: ProjectDeepDive[];
   /** Exactly three metrics. */
   metrics: ProjectMetric[];
   gallery?: ProjectMedia[];
