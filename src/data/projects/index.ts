@@ -4,9 +4,7 @@ import portfolio from "./portfolio";
 import uniqueEcommerce from "./unique-ecommerce";
 import cicanCampusLivingLabs from "./cican-campus-living-labs";
 import loopstudios from "./loopstudios";
-import contactBook from "./contact-book";
 import advocacyCaot from "./advocacy-caot";
-import notificationsApp from "./notifications-app";
 import findYourSpot from "./find-your-spot";
 import dianaWedding from "./diana-wedding";
 import tuta from "./tuta";
@@ -23,6 +21,4 @@ export const projects: Project[] = [
     portfolio,
     advocacyCaot,
     loopstudios,
-    contactBook,
-    notificationsApp,
 ];
