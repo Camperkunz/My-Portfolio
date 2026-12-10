@@ -241,7 +241,7 @@ const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
   const image = absoluteUrl(imagePath);
   const dimensions = imageDimensions[imagePath];
   return {
-    title: `${project.title} — Frontend Case Study | Anna Nikiforova`,
+    title: `${project.title} — Frontend | Anna Nikiforova`,
     description: toDescription(project.shortDescription),
     canonical: url,
     image,

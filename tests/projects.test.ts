@@ -10,8 +10,8 @@ const CATEGORIES = ["Work", "Freelance", "Personal", "Study"];
 const wordCount = (text: string) => text.trim().split(/\s+/).length;
 
 describe("project case-study data", () => {
-  it("ships all ten case studies with unique ids", () => {
-    expect(projects).toHaveLength(10);
+  it("ships all eight case studies with unique ids", () => {
+    expect(projects).toHaveLength(8);
 
     const ids = projects.map((project) => project.id);
     expect(new Set(ids).size).toBe(ids.length);

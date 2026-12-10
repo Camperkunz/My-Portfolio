@@ -33,7 +33,7 @@ describe("usePageMeta", () => {
   it("writes route-specific tags for a project page", () => {
     renderAt("/project/portfolio");
 
-    expect(document.title).toBe(`${portfolioProject.title} — Frontend Case Study | Anna Nikiforova`);
+    expect(document.title).toBe(`${portfolioProject.title} — Frontend | Anna Nikiforova`);
     expect(document.head.querySelector("link[rel='canonical']")?.getAttribute("href")).toBe(
       `${SITE_URL}/project/portfolio`,
     );
