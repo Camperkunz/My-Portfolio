@@ -29,8 +29,8 @@ export interface Client {
   name: string;
   /** Public path of the logo file (transparent PNG / WebP / SVG). */
   logo: string;
-  /** Live website built for the client. */
-  url: string;
+  /** Live website built for the client. Without it the logo is not a link. */
+  url?: string;
 }
 
 /** A single headline number shown under the project goal. */
@@ -106,5 +106,7 @@ export interface Project {
   thumbnailImageUrl?: string;
   githubUrl?: string;
   liveUrl?: string;
+  /** The live site is temporarily offline: a badge replaces the live-site links. */
+  underDevelopment?: boolean;
   featured?: boolean;
 }

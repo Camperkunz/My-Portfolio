@@ -151,6 +151,8 @@ const tuta: Project = {
     ],
     techStack: ["PHP", "MySQL", "JavaScript", "CSS", "Square API"],
     liveUrl: "https://tuta-ottawa.com",
+    // The live site is hidden for now: remove this to bring the links back.
+    underDevelopment: true,
     featured: true,
 };
 

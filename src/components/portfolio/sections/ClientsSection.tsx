@@ -25,28 +25,36 @@ export default function ClientsSection() {
           // Intrinsic size keeps the aspect ratio while CSS fixes the height,
           // so the strip never shifts layout while the logos load.
           const size = imgSize(client.logo);
+          const logo = (
+            <img
+              src={client.logo}
+              alt={`${client.name} logo`}
+              width={size?.w}
+              height={size?.h}
+              loading="lazy"
+              decoding="async"
+              className="h-12 w-auto max-w-full object-contain brightness-0 invert md:h-14"
+            />
+          );
 
+          // A client whose site is offline keeps its logo, without a link.
           return (
             <li key={client.name}>
-              <a
-                href={client.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${client.name} website (opens in a new tab)`}
-                data-track="client_logo_click"
-                data-track-label={client.name}
-                className="inline-flex items-center justify-center rounded-md transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-              >
-                <img
-                  src={client.logo}
-                  alt={`${client.name} logo`}
-                  width={size?.w}
-                  height={size?.h}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-12 w-auto max-w-full object-contain brightness-0 invert md:h-14"
-                />
-              </a>
+              {client.url ? (
+                <a
+                  href={client.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${client.name} website (opens in a new tab)`}
+                  data-track="client_logo_click"
+                  data-track-label={client.name}
+                  className="inline-flex items-center justify-center rounded-md transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+                >
+                  {logo}
+                </a>
+              ) : (
+                <span className="inline-flex items-center justify-center">{logo}</span>
+              )}
             </li>
           );
         })}

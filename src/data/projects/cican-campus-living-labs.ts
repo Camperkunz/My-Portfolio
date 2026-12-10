@@ -5,7 +5,7 @@ const cicanCampusLivingLabs: Project = {
     title: "CICan — Campus Living Labs Report",
     shortDescription:
         "An interactive report that turns eight micro-grant projects into a filterable, bilingual case-study collection.",
-    thumbnailImageUrl: "/cican/overview.webp",
+    thumbnailImageUrl: "/cican/cover.webp",
     imageUrl: "/cican/overview.webp",
     year: "2026",
     category: "Work",

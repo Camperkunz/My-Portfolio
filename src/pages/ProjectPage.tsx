@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, Github, MessageCircle } from "lucide-react";
 
 import Layout from "@/components/portfolio/Layout";
+import UnderDevelopmentBadge from "@/components/portfolio/UnderDevelopmentBadge";
 import MoreProjectsCard from "@/components/portfolio/project/MoreProjectsCard";
 import ProjectComparison from "@/components/portfolio/project/ProjectComparison";
 import ProjectLightbox from "@/components/portfolio/project/ProjectLightbox";
@@ -137,7 +138,9 @@ export default function ProjectPage() {
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            {project.liveUrl && (
+            {project.underDevelopment ? (
+              <UnderDevelopmentBadge />
+            ) : project.liveUrl && (
               <Button variant="accent" className="gap-2" asChild>
                 <a
                   href={project.liveUrl}
@@ -211,7 +214,9 @@ export default function ProjectPage() {
 
               <ProjectMetrics metrics={project.metrics} />
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                {project.liveUrl && (
+                {project.underDevelopment ? (
+                  <UnderDevelopmentBadge />
+                ) : project.liveUrl && (
                   <Button variant="accent" className="gap-2" asChild>
                     <a
                       href={project.liveUrl}

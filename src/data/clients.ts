@@ -17,7 +17,7 @@ export const clients: Client[] = [
   {
     name: "TUTA Family Georgian Cuisine",
     logo: "/logos/tuta-logo-white.webp",
-    url: "https://tuta-ottawa.com",
+    // Site hidden for now: restore url: "https://tuta-ottawa.com" when it is back.
   },
   {
     name: "CICan",

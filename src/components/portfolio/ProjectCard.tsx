@@ -1,6 +1,7 @@
 import { ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import UnderDevelopmentBadge from "@/components/portfolio/UnderDevelopmentBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,7 +58,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         <div className="mt-auto flex gap-2 pt-6 border-t border-border/30">
-          {project.liveUrl && (
+          {project.underDevelopment ? (
+            <UnderDevelopmentBadge size="sm" />
+          ) : project.liveUrl && (
             <Button variant="accent" size="sm" className="gap-1.5 text-xs" asChild>
               <a
                 href={project.liveUrl}
