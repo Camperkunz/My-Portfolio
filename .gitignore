@@ -32,3 +32,5 @@ dist-ssr
 *.sw?
 # AI generated files
 claude.md
+PRODUCT.md
+.impeccable/
