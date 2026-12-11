@@ -48,6 +48,9 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        star: "hsl(var(--star))",
+        starlight: "hsl(var(--starlight))",
+        alpenglow: "hsl(var(--alpenglow))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -58,6 +61,17 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+      },
+      // `text-accent` and `border-accent` use the brighter red of the wine
+      // accent; `bg-accent` keeps the full wine colour (see index.css).
+      textColor: {
+        accent: {
+          DEFAULT: "hsl(var(--accent-text))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+      },
+      borderColor: {
+        accent: "hsl(var(--accent-text))",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -95,6 +109,81 @@ export default {
           from: { opacity: "1", filter: "blur(0px)", transform: "scale(1)" },
           to: { opacity: "0", filter: "blur(4px)", transform: "scale(0.95)" },
         },
+        // The north star whirls, throws off sparks and lets out a small saucer
+        // (HeroStar.tsx). Percentages are of the star's own box.
+        "star-whirl": {
+          "0%": { transform: "scale(1) rotate(0deg)" },
+          "35%": { transform: "scale(0.8) rotate(-20deg)" },
+          "75%": { transform: "scale(1.3) rotate(195deg)" },
+          "100%": { transform: "scale(1) rotate(180deg)" },
+        },
+        spark: {
+          "0%": { opacity: "1", transform: "translate(-50%, -50%) scale(0.2)" },
+          "60%": { opacity: "1" },
+          "100%": {
+            opacity: "0",
+            transform:
+              "translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y))) scale(1) rotate(120deg)",
+          },
+        },
+        "ufo-route": {
+          "0%": {
+            opacity: "0",
+            transform: "translate(0%, 0%) scale(0.1)",
+            animationTimingFunction: "cubic-bezier(0.2, 0.8, 0.3, 1)",
+          },
+          "6%": { opacity: "1" },
+          "28%, 68%": { transform: "translate(0%, 62%) scale(1)", animationTimingFunction: "ease-in-out" },
+          // A short wind-up before it darts away.
+          "78%": {
+            opacity: "1",
+            transform: "translate(8%, 70%) scale(1.06)",
+            animationTimingFunction: "cubic-bezier(0.6, 0, 0.9, 0.6)",
+          },
+          "96%": { opacity: "1" },
+          "100%": { opacity: "0", transform: "translate(-190%, -55%) scale(0.12)" },
+        },
+        "ufo-circle": {
+          "0%, 20%": {
+            transform: "rotate(0deg) translateX(0%) rotate(0deg)",
+            animationTimingFunction: "ease-in",
+          },
+          "45%": {
+            transform: "rotate(360deg) translateX(13%) rotate(-360deg)",
+            animationTimingFunction: "ease-out",
+          },
+          "70%, 100%": { transform: "rotate(720deg) translateX(0%) rotate(-720deg)" },
+        },
+        "ufo-tilt": {
+          "0%": { transform: "rotate(-14deg)" },
+          "28%": { transform: "rotate(10deg)" },
+          "42%": { transform: "rotate(-12deg)" },
+          "56%": { transform: "rotate(10deg)" },
+          "68%": { transform: "rotate(0deg)" },
+          "78%": { transform: "rotate(14deg)" },
+          "88%, 100%": { transform: "rotate(-24deg)" },
+        },
+        "ufo-fade": {
+          "0%, 100%": { opacity: "0", transform: "translateY(62%)" },
+          "15%, 85%": { opacity: "1", transform: "translateY(62%)" },
+        },
+        "ufo-light": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.25" },
+        },
+        twinkle: {
+          "0%, 100%": { transform: "scale(1)" },
+          "50%": { transform: "scale(1.16)" },
+        },
+        // Tiny sparks drifting off the "Projects" link in the navbar.
+        "nav-spark": {
+          "0%": { opacity: "0", transform: "translate(0, 0) scale(0.4)" },
+          "25%, 60%": { opacity: "1" },
+          "100%": {
+            opacity: "0",
+            transform: "translate(var(--spark-x), var(--spark-y)) scale(1) rotate(90deg)",
+          },
+        },
         "pop-in": {
           from: { opacity: "0", transform: "scale(0.8)" },
           to: { opacity: "1", transform: "scale(1)" },
@@ -111,6 +200,15 @@ export default {
         rise: "rise 0.7s ease-out both",
         "fade-in-blur": "fade-in-blur 0.4s ease-out both",
         "fade-out-blur": "fade-out-blur 0.4s ease-in both",
+        "star-whirl": "star-whirl 0.8s cubic-bezier(0.3, 0, 0.2, 1) both",
+        spark: "spark 0.9s cubic-bezier(0.1, 0.7, 0.3, 1) both",
+        "ufo-route": "ufo-route 3.2s both",
+        "ufo-circle": "ufo-circle 3.2s both",
+        "ufo-tilt": "ufo-tilt 3.2s ease-in-out both",
+        "ufo-fade": "ufo-fade 3.2s ease-in-out both",
+        "ufo-light": "ufo-light 0.6s ease-in-out infinite",
+        twinkle: "twinkle 3.6s ease-in-out infinite",
+        "nav-spark": "nav-spark 1.8s ease-out infinite",
         "pop-in": "pop-in 0.2s ease-out both",
         "pop-out": "pop-out 0.2s ease-in both",
       },

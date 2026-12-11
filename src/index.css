@@ -23,6 +23,7 @@
     --muted-foreground: 0 0% 45%;
 
     --accent: 0 84% 60%;
+    --accent-text: 354 76% 42%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84.2% 60.2%;
@@ -44,42 +45,53 @@
     --sidebar-ring: 0 0% 9%;
   }
 
+  /* Brand "north star" palette: a night sky over the mountains. Navy night,
+     wine for actions, starlight gold for highlights. */
   .dark {
-    --background: 0 0% 7%;
-    --foreground: 0 0% 98%;
+    --background: 228 45% 5%;
+    --foreground: 36 40% 94%;
 
-    --card: 0 0% 0%;
-    --card-foreground: 0 0% 98%;
+    --card: 228 42% 8%;
+    --card-foreground: 36 40% 94%;
 
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 228 45% 6%;
+    --popover-foreground: 36 40% 94%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
+    --primary: 36 40% 94%;
+    --primary-foreground: 228 45% 6%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 226 30% 13%;
+    --secondary-foreground: 36 40% 94%;
 
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 64%;
+    --muted: 226 30% 13%;
+    --muted-foreground: 225 15% 68%;
 
-    --accent: 0 84% 60%;
-    --accent-foreground: 0 0% 98%;
+    /* Wine red for fills (cream text on it passes AA). It is too dark to read as
+       text on the night background, so text and borders use a brighter red. */
+    --accent: 354 76% 42%;
+    --accent-text: 358 92% 65%;
+    --accent-foreground: 36 40% 97%;
+
+    /* Gold for text and marks: saturated, so it never reads as the cream text.
+       Starlight is its paler version, for the drawn star and the saucer only. */
+    --star: 41 68% 62%;
+    --starlight: 40 58% 76%;
+    --alpenglow: 350 55% 22%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 0 84% 60%;
+    --border: 226 28% 17%;
+    --input: 226 28% 17%;
+    --ring: 41 68% 62%;
 
-    --sidebar-background: 0 0% 10%;
-    --sidebar-foreground: 0 0% 96%;
+    --sidebar-background: 228 40% 9%;
+    --sidebar-foreground: 36 40% 94%;
     --sidebar-primary: 0 0% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 16%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 16%;
+    --sidebar-accent: 226 30% 14%;
+    --sidebar-accent-foreground: 36 40% 94%;
+    --sidebar-border: 226 30% 14%;
     --sidebar-ring: 0 0% 60%;
   }
 }
@@ -90,25 +102,108 @@
   }
 
   body {
-    background-color: #050505;
-    color: #fff;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     position: relative;
     font-family: "Montserrat Variable", Montserrat, ui-sans-serif, system-ui, sans-serif;
   }
 
+  /* A slate glow at the top of the page. It scrolls away with the page: a fixed
+     one slid behind the sections and showed a seam at their edges. */
   body::before {
     content: '';
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100vh;
     z-index: -1;
-    background-image: radial-gradient(circle at 50% -10%, #3d0909 0, #050505 90%);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: top center;
+    background: radial-gradient(ellipse 90% 60% at 50% -10%, hsl(218 40% 16%) 0, transparent 70%);
     pointer-events: none;
   }
 
   html {
     scroll-behavior: smooth;
   }
+}
+
+@layer components {
+  /* The one content width of the site, navbar included. Every section uses it,
+     so titles share a left edge; narrow the text inside, not the wrapper. */
+  .wrapper {
+    @apply mx-auto w-full max-w-6xl px-6;
+  }
+
+  /* Grows the tap target of a small text link without moving the text. */
+  .tap-area {
+    position: relative;
+  }
+  .tap-area::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.25rem;
+  }
+
+  /* Client logos under the hero: white silhouettes that catch the star's gold
+     on hover. Both filters list the same functions, so they blend smoothly. */
+  .client-logo {
+    filter: brightness(0) invert(1) sepia(0) saturate(1) hue-rotate(0deg);
+    transition: filter 0.4s ease-out, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  li:hover > * > .client-logo,
+  a:focus-visible > .client-logo {
+    filter: brightness(0) invert(0.66) sepia(1) saturate(2.2) hue-rotate(0deg);
+    transform: translateY(-3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .client-logo {
+      transition: none;
+    }
+    li:hover > * > .client-logo,
+    a:focus-visible > .client-logo {
+      transform: none;
+    }
+  }
+
+  /* Full-width bands. Each one re-sets the palette for everything inside it, so
+     components never need to know which band they sit in. */
+  .band {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  /* Three steps of one night, taken from the hero's mountain photo: the page
+     background, then slate, then mist. Sections differ in lightness only; hue
+     belongs to the screenshots, the gold figures and the wine buttons. */
+  .band-raised {
+    --background: 221 32% 8%;
+    --card: 218 26% 17%;
+    --border: 218 20% 25%;
+    --input: 218 18% 34%;
+    --muted-foreground: 218 16% 74%;
+  }
+  .band-dusk {
+    background-image: linear-gradient(to top, hsl(228 45% 5%), transparent min(60%, 32rem));
+  }
+  .band-mist {
+    --background: 219 28% 12%;
+    --card: 218 25% 18%;
+    --border: 217 20% 27%;
+    --input: 217 16% 40%;
+    --muted-foreground: 217 18% 78%;
+  }
+}
+
+/* A project image grows into the cover of its page (hooks/useOpenProject.ts). */
+::view-transition-group(case-cover) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(case-cover),
+::view-transition-new(case-cover) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+::selection {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
 }
