@@ -12,13 +12,11 @@ export type NavLink = {
     route?: true;
 };
 
-// Full section list — shared by the footer, which keeps every anchor (including
-// Education) so each section stays one crawlable link away from any page.
+// Full section list — shared by the footer, which keeps every anchor
+// so each section stays one crawlable link away from any page.
 export const navLinks: NavLink[] = [
     { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
     { label: "Experience", href: "#experience" },
-    { label: "Education", href: "#education" },
     { label: "Contact", href: "#contact" },
     { label: "Projects", href: "#projects", variant: "cta" }
 ];
@@ -26,9 +24,9 @@ export const navLinks: NavLink[] = [
 /**
  * Primary navigation: the desktop row in the navbar and the mobile popup.
  *
- * Six items only — Education stays on the page and in the footer, but it was
- * the weakest entry for the recruiters this site is built for, and every extra
- * link makes the header harder to scan. Services is the one route in the list:
+ * Five items only: every extra link makes the header harder to scan. Education
+ * is part of the About section and skills are a decorative strip above
+ * Experience, so neither has a link of its own. Services is the one route in the list:
  * it leads clients who want a website to the packages and the project brief.
  *
  * The `cta` item renders last and carries the only accent treatment in the nav
@@ -38,12 +36,18 @@ export const navLinks: NavLink[] = [
  */
 export const primaryNavLinks: NavLink[] = [
     { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Experience", href: "#experience" },
     { label: "Services", href: "/services", route: true },
+    { label: "Experience", href: "#experience" },
     { label: "Contact", href: "#contact" },
     { label: "Projects", href: "#projects", variant: "cta" }
 ];
+
+/**
+ * The global `html { scroll-behavior: smooth }` ignores reduced-motion
+ * preferences (and "auto" falls back to it), so explicit scrolls ask here.
+ */
+const scrollBehavior = (): ScrollBehavior =>
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 
 /**
  * Smoothly scroll to a section, accounting for the fixed navbar.
@@ -61,21 +65,17 @@ export const scrollToSection = (hash: string) => {
 
     window.scrollTo({
         top: offsetPosition,
-        behavior: "smooth",
+        behavior: scrollBehavior(),
     });
 };
 
 /**
  * Smoothly scroll back to the top of the current page.
- * The global `html { scroll-behavior: smooth }` ignores reduced-motion
- * preferences, so the explicit scroll honours them here.
  */
 export const scrollToTop = () => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     window.scrollTo({
         top: 0,
-        behavior: reduceMotion ? "auto" : "smooth",
+        behavior: scrollBehavior(),
     });
 };
 

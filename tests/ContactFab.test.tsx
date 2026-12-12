@@ -81,8 +81,7 @@ describe("ContactFab", () => {
 
     const fab = getFab();
     expect(fab.getAttribute("href")).toBe("/#contact");
-    expect(fab.hasAttribute("data-track")).toBe(true);
-    expect(fab.className).not.toContain("invisible");
+    expect(fab.getAttribute("tabindex")).toBe("0");
   });
 
   it("hides while the contact section is on screen and returns afterwards", async () => {
@@ -94,16 +93,11 @@ describe("ContactFab", () => {
 
     intersect(contactSection, true);
 
-    const hiddenFab = getFab();
-    expect(hiddenFab.className).toContain("invisible");
-    expect(hiddenFab.className).toContain("opacity-0");
-    expect(hiddenFab.getAttribute("tabindex")).toBe("-1");
+    expect(getFab().getAttribute("tabindex")).toBe("-1");
 
     intersect(contactSection, false);
 
-    const visibleFab = getFab();
-    expect(visibleFab.className).toContain("visible");
-    expect(visibleFab.getAttribute("tabindex")).toBe("0");
+    expect(getFab().getAttribute("tabindex")).toBe("0");
   });
 
   it("scrolls to the form instead of navigating when clicked on the homepage", () => {

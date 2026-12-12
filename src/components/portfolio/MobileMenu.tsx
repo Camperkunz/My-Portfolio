@@ -10,14 +10,12 @@ import { cn } from "@/lib/utils";
 // open while the viewport grows past it has to be dismissed.
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
-const RESUME_HREF = "/anna-nikiforova-resume.pdf";
-
 // 44px rows keep every target thumb-sized on a phone.
 const rowClassName =
-    "group flex h-11 items-center justify-between gap-3 rounded-xl px-3 text-[15px] text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+    "group flex h-11 items-center justify-between gap-3 rounded-xl px-3 text-base text-foreground/85 transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 const iconClassName =
-    "grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+    "grid size-11 place-items-center rounded-lg text-foreground/85 transition-colors hover:bg-white/[0.06] hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 type MobileMenuProps = {
     open: boolean;
@@ -201,7 +199,7 @@ export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                             onClick={(event) => handleNavigate(event, ctaLink.href)}
                             data-track="nav_cta"
                             data-track-label={`mobile_${ctaLink.label.toLowerCase()}`}
-                            className="group flex h-11 items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-3 text-[15px] font-medium text-foreground transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                            className="group flex h-11 items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-3 text-base font-medium text-foreground transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                         >
                             {ctaLink.label}
                             <ChevronRight
@@ -215,7 +213,7 @@ export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                 <div aria-hidden="true" className="my-1 h-px bg-border/70" />
 
                 <a
-                    href={RESUME_HREF}
+                    href={personalInfo.resume}
                     target="_blank"
                     rel="noopener"
                     data-track="resume_click"
@@ -224,9 +222,9 @@ export default function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                 >
                     <span className="flex items-center gap-2.5">
                         <Download aria-hidden="true" className="size-4 text-muted-foreground" />
-                        Resume
+                        Résumé
                     </span>
-                    <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground/50">
+                    <span className="text-sm text-muted-foreground">
                         PDF
                     </span>
                 </a>

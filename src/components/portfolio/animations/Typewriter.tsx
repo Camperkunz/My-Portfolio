@@ -82,7 +82,7 @@ export default function Typewriter({
 
   return (
     // Decorative typing animation: the rotating role is announced once by the
-    // hero <h1> ("Anna Nikiforova — React Frontend Developer in Ottawa"), so the
+    // hero <h1> ("Anna Nikiforova — full-stack developer in Ottawa"), so the
     // constantly-changing text is hidden from screen readers.
     <span
       ref={rootRef}

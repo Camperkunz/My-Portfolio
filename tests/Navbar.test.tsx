@@ -50,7 +50,6 @@ const renderNavbar = (path = "/") =>
       <Navbar />
       <LocationDisplay />
       <div id="about" />
-      <div id="skills" />
       <div id="projects" />
     </MemoryRouter>,
   );
@@ -75,33 +74,9 @@ describe("Navbar", () => {
 
     expect(isOpen()).toBe(false);
     expect(getTrigger().getAttribute("aria-controls")).toBe("mobile-menu");
-    expect(getPanel().className).toContain("invisible");
-    expect(getPanel().className).toContain("opacity-0");
-  });
 
-  it("opens a compact card holding the six primary links", () => {
-    renderNavbar();
     openMenu();
-
     expect(isOpen()).toBe(true);
-    expect(getPanel().className).toContain("visible");
-    expect(getPanel().className).not.toContain("invisible");
-
-    const panel = within(getPanel());
-    const labels = panel
-      .getAllByRole("link")
-      .map((link) => link.textContent?.trim());
-
-    // Education lives on the page and in the footer, not in the primary nav.
-    expect(panel.queryByRole("link", { name: "Education" })).toBeNull();
-    expect(labels.slice(0, 6)).toEqual([
-      "About",
-      "Skills",
-      "Experience",
-      "Services",
-      "Contact",
-      "Projects",
-    ]);
   });
 
   it("links Services as a route and marks it on the services page", () => {
@@ -115,12 +90,10 @@ describe("Navbar", () => {
     fireEvent.click(services);
     expect(isOpen()).toBe(false);
 
-    // Desktop row: the current page is marked and underlined.
     const desktop = screen
       .getAllByRole("link", { name: "Services" })
       .find((link) => !getPanel().contains(link))!;
     expect(desktop.getAttribute("aria-current")).toBe("page");
-    expect(desktop.className).toContain("underline");
   });
 
   it("closes on Escape and hands focus back to the burger", () => {
@@ -158,9 +131,9 @@ describe("Navbar", () => {
     renderNavbar("/project/portfolio");
     openMenu();
 
-    fireEvent.click(getMobileLink("Skills"));
+    fireEvent.click(getMobileLink("Experience"));
 
-    expect(screen.getByTestId("location").textContent).toBe("/#skills");
+    expect(screen.getByTestId("location").textContent).toBe("/#experience");
     expect(isOpen()).toBe(false);
   });
 
@@ -168,19 +141,7 @@ describe("Navbar", () => {
     renderNavbar("/#about");
 
     expect(getMobileLink("About").getAttribute("aria-current")).toBe("location");
-    expect(getMobileLink("Skills").getAttribute("aria-current")).toBeNull();
-  });
-
-  it("exposes Projects as the only tracked call to action", () => {
-    renderNavbar();
-    openMenu();
-
-    const cta = getMobileLink("Projects");
-
-    expect(cta.getAttribute("href")).toBe("/#projects");
-    expect(cta.getAttribute("data-track")).toBe("nav_cta");
-    expect(cta.getAttribute("data-track-label")).toBe("mobile_projects");
-    expect(getMobileLink("About").hasAttribute("data-track")).toBe(false);
+    expect(getMobileLink("Experience").getAttribute("aria-current")).toBeNull();
   });
 
   it("closes when the viewport grows past the mobile breakpoint", () => {

@@ -1,10 +1,52 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Github, Linkedin } from "lucide-react";
 import { personalInfo } from "@/data/personalInfo";
 import { primaryNavLinks, navigateToSection, handleLogoClick } from "@/components/navigation";
 import { cn } from "@/lib/utils";
 import MobileMenu from "./MobileMenu";
+
+/** Sparks around the "Projects" link: position on its edge (%), drift and size (px), delay (s). */
+const CTA_SPARKS = [
+    { left: 10, top: 0, x: -7, y: -12, size: 11, delay: 0 },
+    { left: 46, top: 0, x: 3, y: -15, size: 8, delay: -1.1 },
+    { left: 84, top: 0, x: 8, y: -11, size: 12, delay: -0.5 },
+    { left: 100, top: 62, x: 12, y: 4, size: 8, delay: -1.5 },
+    { left: 68, top: 100, x: 4, y: 12, size: 10, delay: -0.8 },
+    { left: 22, top: 100, x: -5, y: 13, size: 8, delay: -0.2 },
+];
+
+/**
+ * Shown while the parent `group` is hovered or focused. The layer itself fades,
+ * so the sparks dissolve when the pointer leaves instead of being cut off.
+ */
+const CtaSparks = () => (
+    <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:hidden"
+    >
+        {CTA_SPARKS.map(({ left, top, x, y, size, delay }) => (
+            <svg
+                key={`${left}-${top}`}
+                viewBox="-10 -10 20 20"
+                width={size}
+                height={size}
+                className="absolute animate-nav-spark text-star"
+                style={
+                    {
+                        left: `calc(${left}% - ${size / 2}px)`,
+                        top: `calc(${top}% - ${size / 2}px)`,
+                        animationDelay: `${delay}s`,
+                        "--spark-x": `${x}px`,
+                        "--spark-y": `${y}px`,
+                    } as CSSProperties
+                }
+            >
+                <path d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10Z" fill="currentColor" />
+            </svg>
+        ))}
+    </span>
+);
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
@@ -16,9 +58,10 @@ export default function Navbar() {
     // persistent "Let's talk" action (ContactFab), so the nav CTA stays the
     // second-strongest element instead of competing with it.
     const ctaClassName =
-        "inline-flex shrink-0 whitespace-nowrap items-center justify-center rounded-lg border border-accent/30 bg-card/40 backdrop-blur-md px-5 py-2 text-base font-medium transition-all hover:shadow-lg hover:shadow-accent/10";
+        "group relative inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center rounded-lg border border-accent/30 bg-card/40 backdrop-blur-md px-5 py-2 text-base font-medium transition-all hover:shadow-lg hover:shadow-accent/10";
+    // The underline is a drawn bar, because text-decoration cannot grow in.
     const linkClassName =
-        "shrink-0 whitespace-nowrap text-base decoration-accent/60 decoration-1 underline-offset-8 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+        "relative inline-block shrink-0 whitespace-nowrap py-2.5 text-base transition-colors duration-300 hover:text-foreground after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-[hsl(var(--accent-text))] after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 motion-reduce:after:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 150);
@@ -57,20 +100,20 @@ export default function Navbar() {
                         : "bg-transparent"
                 )}
             >
-                <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-6">
+                <div className="wrapper flex h-20 items-center justify-between gap-4">
                     <Link
                         to="/"
                         onClick={(e) => handleLogoClick(e, location, navigate)}
-                        className="shrink-0 font-sans text-sm font-bold tracking-tight text-foreground"
+                        className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <img
                             src={personalInfo.logo}
-                            alt="Anna Nikiforova — home"
+                            alt="Anna Nikiforova, home"
                             width={100}
                             height={100}
                             loading="eager"
                             decoding="async"
-                            className="h-10 w-10 md:h-9 md:w-9"
+                            className="h-11 w-11"
                         />
                     </Link>
 
@@ -86,13 +129,12 @@ export default function Navbar() {
                                             className={cn(
                                                 linkClassName,
                                                 // The page you're on reads as such: brighter text plus a
-                                                // hairline accent underline, matching the site's other
-                                                // accent hairlines (bg-accent/30 dividers in SectionHeader).
-                                                // A real text-decoration rather than a drawn bar, so it
-                                                // survives Windows High Contrast (forced-colors) mode.
+                                                // same hairline the other links get on hover. Windows High
+                                                // Contrast drops the drawn bar, so there a real
+                                                // text-decoration takes over.
                                                 location.pathname === link.href
-                                                    ? "text-foreground underline"
-                                                    : "text-muted-foreground"
+                                                    ? "text-foreground after:scale-x-100 forced-colors:underline"
+                                                    : "text-foreground/85"
                                             )}
                                         >
                                             {link.label}
@@ -107,10 +149,11 @@ export default function Navbar() {
                                             className={cn(
                                                 link.variant === "cta" ? ctaClassName : linkClassName,
                                                 link.variant !== "cta" &&
-                                                (isActive(link.href) ? "text-foreground" : "text-muted-foreground")
+                                                (isActive(link.href) ? "text-foreground" : "text-foreground/85")
                                             )}
                                         >
                                             {link.label}
+                                            {link.variant === "cta" && <CtaSparks />}
                                         </a>
                                     )}
                                 </li>
@@ -119,24 +162,24 @@ export default function Navbar() {
 
                         {/* Social links — desktop only: on mobile they live in the
                             popup, so the bar keeps just the logo and the burger. */}
-                        <div className="hidden items-center gap-3 lg:flex">
+                        <div className="-ml-2 -mr-3 hidden items-center lg:flex">
                             <a
                                 href={personalInfo.github}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="GitHub"
-                                className="text-muted-foreground transition-colors hover:text-accent"
+                                className="grid size-11 place-items-center rounded-lg text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <Github className="size-5 md:size-4" />
+                                <Github className="size-5" aria-hidden="true" />
                             </a>
                             <a
                                 href={personalInfo.linkedin}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="LinkedIn"
-                                className="text-muted-foreground transition-colors hover:text-accent"
+                                className="grid size-11 place-items-center rounded-lg text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                <Linkedin className="size-5 md:size-4" />
+                                <Linkedin className="size-5" aria-hidden="true" />
                             </a>
                         </div>
 

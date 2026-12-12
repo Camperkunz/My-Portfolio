@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
  * - Uses a real `/#contact` href so the contact form stays crawlable and the
  *   link works without JS; the click is intercepted to keep the SPA transition
  *   (smooth scroll on the homepage, client-side navigate from other routes).
+ * - Hides itself while a page's first-screen buttons (`data-hides-fab`) are on
+ *   screen, so it never covers them on short phones.
  * - Hides itself while the contact section or the footer is on screen: the
  *   form's own "Send message" button and the footer's "Back to top" control
  *   need that corner, and a CTA that scrolls to where you already are is noise.
@@ -32,6 +34,8 @@ export default function ContactFab() {
 
     const observers: IntersectionObserver[] = [];
     let retryTimer: number | undefined;
+    let ctaWatchTimer: number | undefined;
+    let ctaWatcher: MutationObserver | undefined;
     let attempts = 0;
 
     // Entries only report changed targets, so keep the full set to avoid a
@@ -47,7 +51,8 @@ export default function ContactFab() {
         if (entry.isIntersecting) intersecting.add(entry.target);
         else intersecting.delete(entry.target);
       }
-      setHidden(intersecting.size > 0);
+      // A target removed from the page never reports leaving the viewport.
+      setHidden([...intersecting].some((target) => target.isConnected));
     };
 
     const attach = () => {
@@ -74,6 +79,24 @@ export default function ContactFab() {
         observers.push(observer);
       }
 
+      // The first-screen buttons of a page (`data-hides-fab`): the CTA would
+      // repeat them, and on short phones it covers them. Lazy pages render
+      // after this effect, so watch the DOM until they show up.
+      const ctaObserver = new IntersectionObserver(onEntries, { threshold: 0 });
+      observers.push(ctaObserver);
+      const observeCtas = () => {
+        const ctas = document.querySelectorAll("[data-hides-fab]");
+        ctas.forEach((cta) => ctaObserver.observe(cta));
+        return ctas.length > 0;
+      };
+      if (!observeCtas()) {
+        ctaWatcher = new MutationObserver(() => {
+          if (observeCtas()) ctaWatcher?.disconnect();
+        });
+        ctaWatcher.observe(document.body, { childList: true, subtree: true });
+        ctaWatchTimer = window.setTimeout(() => ctaWatcher?.disconnect(), 5000);
+      }
+
       // The footer needs the corner as soon as it arrives (Back to top).
       if (footer) {
         const observer = new IntersectionObserver(onEntries, { threshold: 0 });
@@ -86,6 +109,8 @@ export default function ContactFab() {
 
     return () => {
       window.clearTimeout(retryTimer);
+      window.clearTimeout(ctaWatchTimer);
+      ctaWatcher?.disconnect();
       observers.forEach((observer) => observer.disconnect());
     };
   }, [location.pathname]);
@@ -99,7 +124,7 @@ export default function ContactFab() {
         // Only positioning + motion live here: shape, colour and hover come
         // from the shared accent variant, so the CTA stays identical to the
         // hero / contact buttons. `bottom` respects the iOS safe area.
-        "fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 gap-2 shadow-lg shadow-accent/25 transition-all duration-200 motion-reduce:transition-none ",
+        "fixed right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 gap-2 shadow-lg shadow-black/40 transition-all duration-200 motion-reduce:transition-none ",
         hidden
           ? "pointer-events-none invisible scale-90 opacity-0"
           : "visible scale-100 opacity-100",
@@ -111,7 +136,7 @@ export default function ContactFab() {
           event.preventDefault();
           navigateToSection("#contact", location.pathname, navigate);
         }}
-        aria-label="Contact me — jump to the contact form"
+        aria-label="Let's talk: contact me"
         tabIndex={hidden ? -1 : 0}
         data-track="contact_fab"
         data-track-label="Let's talk"

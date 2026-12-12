@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 /** One "reach me directly" row: shared by the homepage contact section and /services. */
 
 const rowClass =
-  "group flex items-center gap-4 rounded-xl border border-border/50 bg-card/30 p-4 backdrop-blur-md transition-all hover:border-accent/40 hover:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40";
+  "group flex items-center gap-4 border-t border-border py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 interface ContactRowProps {
   icon: React.ElementType;
@@ -14,20 +14,25 @@ interface ContactRowProps {
 }
 
 export default function ContactRow({ icon: Icon, label, value, href, external = false }: ContactRowProps) {
+  // A long address may wrap after its last slash, never inside the name.
+  const nameStart = value.lastIndexOf("/") + 1;
+
   const content = (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 transition-colors group-hover:bg-accent/15">
-        <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
-      </span>
+      <Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="min-w-0">
-        <span className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="block text-sm text-muted-foreground">
           {label}
         </span>
-        <span className="mt-1 block break-words text-sm font-medium text-foreground">{value}</span>
+        <span className="mt-0.5 block [overflow-wrap:anywhere] font-medium text-foreground">
+          {value.slice(0, nameStart)}
+          {nameStart > 0 && <wbr />}
+          <span className={nameStart > 0 ? "whitespace-nowrap" : undefined}>{value.slice(nameStart)}</span>
+        </span>
       </span>
       {external && (
         <ArrowUpRight
-          className="ml-auto h-4 w-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-accent"
+          className="ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
           aria-hidden="true"
         />
       )}
