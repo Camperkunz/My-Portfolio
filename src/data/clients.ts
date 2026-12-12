@@ -11,13 +11,13 @@ export const clients: Client[] = [
   },
   {
     name: "Diana Voloshina",
-    logo: "/logos/diana-voloshina-logo.png",
+    logo: "/logos/diana-voloshina-logo.webp",
     url: "https://dianavoloshina.com",
   },
   {
     name: "TUTA Family Georgian Cuisine",
     logo: "/logos/tuta-logo-white.webp",
-    // Site hidden for now: restore url: "https://tuta-ottawa.com" when it is back.
+    url: "https://tuta-ottawa.com",
   },
   {
     name: "CICan",

@@ -1,55 +1,34 @@
-import { personalInfo } from "@/data/personalInfo";
 import { Github, Linkedin, Mail, MapPin } from "lucide-react";
-import SectionHeader from "../SectionHeader";
+import { personalInfo } from "@/data/personalInfo";
 import ContactForm from "../ContactForm";
 import ContactRow from "../ContactRow";
+import Band, { sectionHeadingClass } from "../Section";
 
+/** On wide screens the form stands over the footer's mountains, so the page ends as one scene. */
 export default function ContactSection() {
   return (
-    <section id="contact" className="w-full px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeader preTitle="Let's connect" title="Contact" />
-
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
-          {/* Left: contact form */}
-          <ContactForm />
-
-          {/* Right: direct contact details */}
-          <div>
-            <h3 className="font-mono text-lg font-semibold text-foreground">Or Reach me directly</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Prefer email or socials? Everything is one click away.
-            </p>
-
-            <div className="mt-6 flex flex-col gap-3">
-              <ContactRow
-                icon={Mail}
-                label="Email"
-                value={personalInfo.email}
-                href={`mailto:${personalInfo.email}`}
-              />
-              <ContactRow icon={MapPin} label="Location" value={personalInfo.address} />
-              <ContactRow
-                icon={Github}
-                label="GitHub"
-                value="github.com/Camperkunz"
-                href={personalInfo.github}
-                external
-              />
-              <ContactRow
-                icon={Linkedin}
-                label="LinkedIn"
-                value="linkedin.com/in/anna-nikiforova-ac"
-                href={personalInfo.linkedin}
-                external
-              />
-            </div>
-
-            <p className="mt-6 text-sm leading-relaxed text-muted-foreground">{personalInfo.contactNote}</p>
+    <Band id="contact" className="relative z-10 pb-10 md:pb-12 lg:pb-0">
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h2 className={sectionHeadingClass}>Let's talk</h2>
+          <p className="mt-6 max-w-[34ch] text-xl leading-relaxed text-foreground">{personalInfo.contactNote}</p>
+          <div className="mt-10 max-w-md border-b border-border">
+            <ContactRow icon={Mail} label="Email" value={personalInfo.email} href={`mailto:${personalInfo.email}`} />
+            <ContactRow
+              icon={Linkedin}
+              label="LinkedIn"
+              value="linkedin.com/in/anna-nikiforova-ac"
+              href={personalInfo.linkedin}
+              external
+            />
+            <ContactRow icon={Github} label="GitHub" value="github.com/Camperkunz" href={personalInfo.github} external />
+            <ContactRow icon={MapPin} label="Location" value={personalInfo.address} />
           </div>
         </div>
+        <div className="band band-mist rounded-lg p-6 shadow-[0_40px_80px_-24px_rgb(0_0_0/0.9)] sm:p-9 lg:col-span-7 lg:-mb-20 lg:self-start">
+          <ContactForm />
+        </div>
       </div>
-    </section>
+    </Band>
   );
 }
-
