@@ -22,10 +22,10 @@ import {
 } from "@/lib/contactForm";
 
 const REASONS = [
-  { value: "job", label: "Job opportunity" },
-  { value: "freelance", label: "Website development" },
+  { value: "freelance", label: "I need a website" },
+  { value: "job", label: "I'm hiring" },
   { value: "collaboration", label: "Collaboration" },
-  { value: "other", label: "Other" },
+  { value: "other", label: "Something else" },
 ] as const;
 
 type Reason = (typeof REASONS)[number]["value"];
@@ -53,10 +53,10 @@ const EMPTY_FORM: FormState = {
 };
 
 const labelClass =
-  "text-xs font-semibold uppercase tracking-widest text-muted-foreground";
+  "text-sm font-medium text-foreground";
 
 const fieldClass =
-  "w-full rounded-lg border border-border/60 bg-background/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-accent/60 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors hover:border-muted-foreground/50 focus:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 const fieldErrorClass =
   "border-red-500/60 focus:border-red-500/60 focus-visible:ring-red-500/30";
@@ -65,7 +65,7 @@ function validate(form: FormState): FieldErrors {
   const errors: FieldErrors = {
     name: validateName(form.name),
     email: validateEmail(form.email),
-    reason: form.reason ? undefined : "Please choose a reason for reaching out.",
+    reason: form.reason ? undefined : "Please choose what your message is about.",
     message: validateMessage(form.message),
   };
 
@@ -147,7 +147,7 @@ export default function ContactForm() {
     if (!turnstileToken) {
       setFeedback({
         type: "error",
-        text: "Just a moment — we're checking that you're not a bot. Please try again in a few seconds.",
+        text: "The spam check is still loading. Please try again in a few seconds.",
       });
       return;
     }
@@ -178,11 +178,11 @@ export default function ContactForm() {
       setErrors({});
       setFeedback({
         type: "success",
-        text: "Thank you for reaching out — I'll get back to you as soon as I can.",
+        text: "Thank you, I've got your message. I'll reply within 1–2 business days.",
       });
 
       toast.success("Message sent", {
-        description: "Thanks for getting in touch!",
+        description: "I'll reply within 1–2 business days.",
       });
     } catch (error) {
       const message = getErrorMessage(error);
@@ -205,9 +205,9 @@ export default function ContactForm() {
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="relative rounded-xl border border-border/80 bg-card/30 p-6 backdrop-blur-md sm:p-8"
+      className="relative"
     >
-      <div className="grid gap-5">
+      <div className="grid gap-6">
         <div className="grid gap-2">
           <label htmlFor="contact-name" className={labelClass}>
             Name
@@ -233,7 +233,7 @@ export default function ContactForm() {
             <p
               id="contact-name-error"
               role="alert"
-              className="text-xs text-red-400"
+              className="text-sm text-red-400"
             >
               {errors.name}
             </p>
@@ -266,7 +266,7 @@ export default function ContactForm() {
             <p
               id="contact-email-error"
               role="alert"
-              className="text-xs text-red-400"
+              className="text-sm text-red-400"
             >
               {errors.email}
             </p>
@@ -275,7 +275,7 @@ export default function ContactForm() {
 
         <div className="grid gap-2">
           <label htmlFor="contact-reason" className={labelClass}>
-            Reason for reaching out
+            What is it about?
           </label>
           <div className="relative">
             <select
@@ -292,7 +292,7 @@ export default function ContactForm() {
               className={cn(
                 fieldClass,
                 "appearance-none pr-10",
-                !form.reason && "text-muted-foreground/60",
+                !form.reason && "text-muted-foreground",
                 errors.reason && fieldErrorClass,
               )}
             >
@@ -301,7 +301,7 @@ export default function ContactForm() {
                 disabled
                 className="bg-background text-foreground"
               >
-                Select a reason
+                Choose one
               </option>
               {REASONS.map((reason) => (
                 <option
@@ -322,20 +322,20 @@ export default function ContactForm() {
             <p
               id="contact-reason-error"
               role="alert"
-              className="text-xs text-red-400"
+              className="text-sm text-red-400"
             >
               {errors.reason}
             </p>
           )}
           {form.reason === "freelance" && (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Want a price estimate? Use the project brief on the{" "}
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Want to know the price first? Get an estimate on the{" "}
               <Link
                 to="/services"
-                className="text-accent underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline decoration-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 data-track="contact_form_services_link"
               >
-                Services page
+                services page
               </Link>
               .
             </p>
@@ -347,7 +347,7 @@ export default function ContactForm() {
             <label htmlFor="contact-message" className={labelClass}>
               Message
             </label>
-            <span className="text-[11px] tabular-nums text-muted-foreground/70">
+            <span className="text-sm tabular-nums text-muted-foreground">
               {form.message.length}/{MESSAGE_MAX}
             </span>
           </div>
@@ -357,7 +357,7 @@ export default function ContactForm() {
             required
             rows={5}
             maxLength={MESSAGE_MAX}
-            placeholder="A few words about the role, project or idea…"
+            placeholder="What you need, and when you need it"
             value={form.message}
             onChange={update("message")}
             disabled={isSending}
@@ -375,7 +375,7 @@ export default function ContactForm() {
             <p
               id="contact-message-error"
               role="alert"
-              className="text-xs text-red-400"
+              className="text-sm text-red-400"
             >
               {errors.message}
             </p>
@@ -423,7 +423,7 @@ export default function ContactForm() {
               </>
             )}
           </Button>
-          <p className="text-xs leading-relaxed text-muted-foreground/70 sm:max-w-[220px] sm:text-right">
+          <p className="text-sm leading-relaxed text-muted-foreground sm:max-w-[220px] sm:text-right">
             Your details are only used to reply to this message.
           </p>
         </div>

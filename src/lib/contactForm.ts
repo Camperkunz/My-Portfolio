@@ -44,7 +44,7 @@ export function getErrorMessage(error: unknown): string {
   }
 
   if (error instanceof TypeError) {
-    return "Network error — please check your connection and try again.";
+    return "Your message didn't go through. Please check your connection and try again.";
   }
 
   if (error instanceof Error && error.message) {

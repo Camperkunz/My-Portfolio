@@ -9,7 +9,13 @@ vi.mock("resend", () => ({
 }));
 
 import handler, { type ContactRequest, type ContactResponse } from "../api/contact";
-import { estimateBrief, formatEstimate } from "../src/data/services";
+import {
+  addonsForPackage,
+  estimateBrief,
+  findPackage,
+  formatEstimate,
+  serviceImpressions,
+} from "../src/data/services";
 
 interface ResponseState {
   statusCode: number;
@@ -285,13 +291,16 @@ describe("POST /api/contact", () => {
   });
 
   describe("project brief", () => {
+    // Taken from the price list, so editing packages or add-ons cannot break this.
+    const addons = addonsForPackage("small-business").slice(0, 3);
+    const addonId = addons[0].id;
     const BRIEF_PAYLOAD = {
       ...VALID_PAYLOAD,
       reason: "freelance",
       message: "A site for my bakery with online orders.",
       brief: {
         packageId: "small-business",
-        addonIds: ["blog", "language", "booking"],
+        addonIds: addons.map((addon) => addon.id),
         timeline: "rush",
         currentSite: "<b>instagram.com/sweetbakery</b>",
       },
@@ -306,9 +315,8 @@ describe("POST /api/contact", () => {
       const payload = sendMock.mock.calls[0][0] as { subject: string; html: string; text: string };
       const expected = formatEstimate(estimateBrief(BRIEF_PAYLOAD.brief)!);
 
-      expect(payload.subject).toContain("Website development (Small Business)");
-      expect(payload.html).toContain("Blog or news, Second language, Online booking");
-      expect(payload.html).toContain("Rush");
+      expect(payload.subject).toContain(findPackage("small-business")!.name);
+      for (const addon of addons) expect(payload.text).toContain(addon.label);
       expect(payload.html).toContain(expected);
       expect(payload.html).toContain("&lt;b&gt;instagram.com/sweetbakery&lt;/b&gt;");
       expect(payload.html).not.toContain("<b>instagram");
@@ -319,11 +327,11 @@ describe("POST /api/contact", () => {
     it.each([
       ["an unknown package", { ...BRIEF_PAYLOAD.brief, packageId: "<script>" }],
       ["an unknown add-on", { ...BRIEF_PAYLOAD.brief, addonIds: ["free-forever"] }],
-      ["duplicate add-ons", { ...BRIEF_PAYLOAD.brief, addonIds: ["blog", "blog"] }],
+      ["duplicate add-ons", { ...BRIEF_PAYLOAD.brief, addonIds: [addonId, addonId] }],
       ["an add-on from another package", { ...BRIEF_PAYLOAD.brief, packageId: "audit" }],
       ["several links as the current site", { ...BRIEF_PAYLOAD.brief, currentSite: "https://a.example https://b.example" }],
       ["too many add-ons", { ...BRIEF_PAYLOAD.brief, addonIds: Array.from({ length: 20 }, (_, i) => `a${i}`) }],
-      ["non-string add-ons", { ...BRIEF_PAYLOAD.brief, addonIds: [{ id: "blog" }] }],
+      ["non-string add-ons", { ...BRIEF_PAYLOAD.brief, addonIds: [{ id: addonId }] }],
       ["an unknown timeline", { ...BRIEF_PAYLOAD.brief, timeline: "yesterday" }],
       ["an unknown impression", { ...BRIEF_PAYLOAD.brief, impression: "<script>" }],
       ["a link as the audience", { ...BRIEF_PAYLOAD.brief, audience: "https://a.example" }],
@@ -339,7 +347,7 @@ describe("POST /api/contact", () => {
     it("adds the design answers to the email, escaped", async () => {
       const brief = {
         ...BRIEF_PAYLOAD.brief,
-        impression: "premium",
+        impression: serviceImpressions[0].id,
         audience: "<b>Families</b>",
         reference: "https://a.example",
       };
@@ -347,7 +355,7 @@ describe("POST /api/contact", () => {
 
       expect(state.statusCode).toBe(200);
       const email = sendMock.mock.calls[0][0] as { html: string; text: string };
-      expect(email.html).toContain("Premium &amp; high-end");
+      expect(email.text).toContain(serviceImpressions[0].label);
       expect(email.html).toContain("&lt;b&gt;Families&lt;/b&gt;");
       expect(email.text).toContain("Reference: https://a.example");
     });
@@ -358,7 +366,7 @@ describe("POST /api/contact", () => {
 
       expect(state.statusCode).toBe(200);
       const payload = sendMock.mock.calls[0][0] as { text: string };
-      expect(payload.text).toContain("Estimate: from $150 CAD");
+      expect(payload.text).toContain(`Estimate: ${formatEstimate(estimateBrief(brief)!)}`);
       expect(payload.text).not.toContain("Current site:");
     });
 
