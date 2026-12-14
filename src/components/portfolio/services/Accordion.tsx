@@ -27,7 +27,7 @@ export default function Accordion({ title, children, headingLevel: Heading = "h3
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((current) => !current)}
-          className="flex w-full items-center justify-between gap-4 rounded-2xl p-6 text-left font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="flex w-full items-center justify-between gap-4 rounded-lg p-6 text-left text-lg font-semibold leading-snug text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           {title}
           <ChevronDown

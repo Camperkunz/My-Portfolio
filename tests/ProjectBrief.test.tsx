@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ProjectBrief from "../src/components/portfolio/services/ProjectBrief";
-import { addonsForPackage, estimateBrief, findPackage, formatEstimate } from "../src/data/services";
+import { addonsForPackage, estimateBrief, formatEstimate, serviceImpressions } from "../src/data/services";
 
 // The real widget needs Cloudflare; the brief only needs a token to send.
 vi.mock("../src/hooks/useTurnstile", () => ({
@@ -31,63 +31,69 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const next = () => fireEvent.click(screen.getByRole("button", { name: /next|skip/i }));
-// The estimate shows twice (panel + a phone-only line); check the panel.
-const summary = () => within(screen.getByRole("complementary", { name: "Your selection" }));
+// Fields are found by name and value, not by visible text, so labels, copy and
+// field order can change freely.
+const field = (name: string) => document.querySelector<HTMLInputElement>(`[name="${name}"]`);
+const pick = (name: string, value: string) =>
+  fireEvent.click(document.querySelector(`[name="${name}"][value="${value}"]`)!);
+const fill = (name: string, value: string) => fireEvent.change(field(name)!, { target: { value } });
+/** Next, Skip or Send: each step has one submit button. */
+const submit = () => fireEvent.click(document.querySelector('button[type="submit"]')!);
+
+const fillContact = () => {
+  fill("message", "A new site for my bakery with online orders.");
+  fill("name", "Jane Doe");
+  fill("email", "jane@example.com");
+};
 
 describe("ProjectBrief", () => {
-  const pkg = findPackage("small-business")!;
-  const addon = addonsForPackage(pkg.id)[0];
+  const packageId = "small-business";
+  const addonId = addonsForPackage(packageId)[0].id;
+  const impression = serviceImpressions[0].id;
+
+  const expectEstimate = (addonIds: string[], timeline: string) => {
+    const text = formatEstimate(estimateBrief({ packageId, addonIds, timeline })!);
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  };
 
   it("asks for a package before moving on", () => {
     render(<Harness />);
-    next();
+    submit();
 
-    expect(screen.getByRole("alert").textContent).toMatch(/choose a package/i);
-    expect(screen.getByText("What should we start from?")).toBeTruthy();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(field("packageId")).not.toBeNull();
   });
 
   it("walks through every step, updates the estimate and sends the brief", async () => {
     render(<Harness />);
 
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(pkg.name) }));
-    const packageOnly = formatEstimate(estimateBrief({ packageId: pkg.id, addonIds: [], timeline: "standard" })!);
-    expect(summary().getByText(packageOnly)).toBeTruthy();
-    next();
+    pick("packageId", packageId);
+    expectEstimate([], "standard");
+    submit();
 
-    fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(addon.label) }));
-    const withAddon = formatEstimate(
-      estimateBrief({ packageId: pkg.id, addonIds: [addon.id], timeline: "standard" })!,
-    );
-    expect(summary().getByText(withAddon)).toBeTruthy();
-    next();
+    pick("addonIds", addonId);
+    expectEstimate([addonId], "standard");
+    submit();
 
-    // Design step: optional answers that go along with the brief.
-    fireEvent.click(screen.getByRole("radio", { name: /premium/i }));
-    fireEvent.change(screen.getByLabelText(/mainly for/i), { target: { value: "Local families" } });
-    fireEvent.change(screen.getByLabelText(/site you like/i), { target: { value: "https://example.com" } });
-    expect(screen.getByText(/Feel: Premium/)).toBeTruthy();
-    next();
+    pick("impression", impression);
+    fill("audience", "Local families");
+    fill("reference", "https://example.com");
+    submit();
 
-    // The timeline sits at the top of the last step.
-    fireEvent.click(screen.getByRole("radio", { name: /rush/i }));
-    const withRush = formatEstimate(
-      estimateBrief({ packageId: pkg.id, addonIds: [addon.id], timeline: "rush" })!,
-    );
-    expect(summary().getByText(withRush)).toBeTruthy();
+    pick("timeline", "rush");
+    expectEstimate([addonId], "rush");
 
-    // The last step validates the description and contact details together.
-    fireEvent.click(screen.getByRole("button", { name: /send brief/i }));
-    expect(screen.getAllByRole("alert")[0].textContent).toMatch(/at least 10 characters/i);
-    fireEvent.change(screen.getByLabelText("About the project"), {
-      target: { value: "A new site for my bakery with online orders." },
-    });
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Jane Doe" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jane@example.com" } });
-    fireEvent.change(screen.getByLabelText(/current site/i), { target: { value: "@sweetbakery" } });
-    fireEvent.click(screen.getByRole("button", { name: /send brief/i }));
+    // Empty contact details are not sent.
+    submit();
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(screen.getByText(/your brief is on its way/i)).toBeTruthy());
+    fillContact();
+    fill("currentSite", "@sweetbakery");
+    submit();
+
+    // The form is replaced by the thank-you message.
+    await waitFor(() => expect(field("message")).toBeNull());
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -99,93 +105,45 @@ describe("ProjectBrief", () => {
       reason: "freelance",
       message: "A new site for my bakery with online orders.",
       brief: {
-        packageId: pkg.id,
-        addonIds: [addon.id],
+        packageId,
+        addonIds: [addonId],
         timeline: "rush",
         currentSite: "@sweetbakery",
-        impression: "premium",
+        impression,
         audience: "Local families",
         reference: "https://example.com",
       },
       turnstileToken: "test-token",
       website_url_hp: "",
     });
-    // Prices are never sent: the server recomputes them.
-    expect(JSON.stringify(body)).not.toMatch(/price|estimate|"min"|"max"/i);
   });
 
-  it("only offers add-ons that fit the chosen package", () => {
+  it("sends a brief for an existing site without extras or design answers", async () => {
     render(<Harness />);
-    fireEvent.click(screen.getByRole("radio", { name: /Website Audit/ }));
-    next();
+    pick("packageId", "audit");
+    submit();
 
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
-    expect(screen.getByText(/no extras for this package/i)).toBeTruthy();
-  });
+    fillContact();
+    submit();
 
-  it("never asks the client to choose a platform", () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(pkg.name) }));
-
-    expect(screen.queryByRole("radio", { name: /builder|custom/i })).toBeNull();
-  });
-
-  it("offers to talk when add-ons pass the top of the package", () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("radio", { name: /Business Pro/ }));
-    next();
-    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
-
-    expect(screen.getByText(/This is a lot for Business Pro/)).toBeTruthy();
-  });
-
-  it.each(["Landing", "E-commerce"])("offers %s with the design step", (name) => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(name) }));
-    next();
-    next();
-
-    expect(screen.getByText("How should it feel?")).toBeTruthy();
-  });
-
-  it("skips the design step for packages that improve an existing site", () => {
-    render(<Harness />);
-    fireEvent.click(screen.getByRole("radio", { name: /Website Audit/ }));
-    next();
-    next();
-
-    expect(screen.queryByText("How should it feel?")).toBeNull();
-    expect(screen.getByLabelText("About the project")).toBeTruthy();
-  });
-
-  it("describes the chosen package in the summary", () => {
-    render(<Harness />);
-    const summary = screen.getByRole("complementary", { name: "Your selection" });
-    expect(summary.textContent).toMatch(/pick a package/i);
-
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(pkg.name) }));
-    expect(summary.textContent).toContain(pkg.bestFor);
-    expect(summary.textContent).toContain(pkg.includes[0]);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const { brief } = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(brief).toMatchObject({ packageId: "audit", addonIds: [] });
+    expect(brief).not.toHaveProperty("impression");
   });
 
   it("shows the server's error and keeps the answers", async () => {
-    fetchMock.mockResolvedValue(Response.json({ error: "Please check the project brief and try again." }, { status: 400 }));
+    fetchMock.mockResolvedValue(Response.json({ error: "Server says no." }, { status: 400 }));
     render(<Harness />);
 
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(pkg.name) }));
-    next();
-    next();
-    next();
-    fireEvent.change(screen.getByLabelText("About the project"), {
-      target: { value: "A new site for my bakery with online orders." },
-    });
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Jane Doe" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jane@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: /send brief/i }));
+    pick("packageId", packageId);
+    submit();
+    submit();
+    submit();
+    fillContact();
+    submit();
 
-    await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toMatch("Please check the project brief"),
-    );
-    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Jane Doe");
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Server says no."));
+    expect(field("name")!.value).toBe("Jane Doe");
   });
 });

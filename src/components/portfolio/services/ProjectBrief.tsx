@@ -88,10 +88,13 @@ const EMPTY_DETAILS: DetailsState = {
 };
 
 const labelClass =
-  "text-xs font-semibold uppercase tracking-widest text-muted-foreground";
+  "text-sm font-medium text-foreground";
+
+/** The star is drawn by CSS, so the accessible name stays clean; `required` tells screen readers. */
+const requiredClass = "after:ml-1 after:text-accent after:content-['*']";
 
 const fieldClass =
-  "w-full rounded-lg border border-border/60 bg-background/40 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-accent/60 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors hover:border-muted-foreground/50 focus:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 const fieldErrorClass =
   "border-red-500/60 focus:border-red-500/60 focus-visible:ring-red-500/30";
@@ -99,9 +102,9 @@ const fieldErrorClass =
 // Radio/checkbox cards: the native input stays for keyboard and screen
 // readers, the label carries the visual state.
 const optionClass =
-  "flex cursor-pointer items-center gap-3 rounded-lg border border-border/60 bg-background/40 px-4 py-3 transition-colors hover:border-accent/40 has-[:checked]:border-accent/70 has-[:checked]:bg-accent/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40";
+  "flex cursor-pointer items-center gap-3 rounded-lg border border-input bg-card px-4 py-3.5 transition-colors [color-scheme:dark] hover:border-muted-foreground/60 has-[:checked]:border-star has-[:checked]:bg-star/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
 
-const headingClass = "font-mono text-xl font-semibold text-foreground outline-none";
+const headingClass = "text-2xl font-bold tracking-tight text-foreground outline-none";
 
 const packageGroups: { title: string; packages: ServicePackage[] }[] = [
   { title: "New website", packages: servicePackages.filter((entry) => entry.group !== "existing") },
@@ -111,14 +114,14 @@ const packageGroups: { title: string; packages: ServicePackage[] }[] = [
 function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="text-xs text-red-400">
+    <p id={id} role="alert" className="text-sm text-red-400">
       {children}
     </p>
   );
 }
 
 interface ProjectBriefProps {
-  /** Lifted to the page so "Start with this package" cards can preselect it. */
+  /** Lifted to the page so "Choose this" cards can preselect it. */
   packageId: string;
   onPackageChange: (packageId: string) => void;
 }
@@ -278,7 +281,7 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
 
     if (!turnstileToken) {
       setFeedback(
-        "Just a moment — we're checking that you're not a bot. Please try again in a few seconds.",
+        "The spam check is still loading. Please try again in a few seconds.",
       );
       return;
     }
@@ -358,13 +361,13 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
         onSubmit={handleSubmit}
         noValidate
         aria-label="Project brief"
-        className="relative overflow-hidden rounded-xl border border-border/80 bg-card/30 backdrop-blur-md"
+        className="band band-mist relative overflow-hidden rounded-lg shadow-[0_40px_80px_-24px_rgb(0_0_0/0.9)]"
       >
         {sent ? (
           <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
             <CheckCircle2 className="h-8 w-8 text-emerald-400" aria-hidden="true" />
-            <h3 ref={headingRef} tabIndex={-1} className={cn(headingClass, "text-2xl")}>
-              Thanks — your brief is on its way.
+            <h3 ref={headingRef} tabIndex={-1} className={headingClass}>
+              Thank you, I've got your brief.
             </h3>
             <p role="status" className="max-w-lg text-sm leading-relaxed text-muted-foreground">
               I'll reply within 1–2 business days to set up a short call. Keep an
@@ -391,15 +394,15 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                     <span
                       className={cn(
                         "h-1 rounded-full transition-colors",
-                        index <= stepIndex ? "bg-accent" : "bg-border/60",
+                        index <= stepIndex ? "bg-star" : "bg-input",
                       )}
                       aria-hidden="true"
                     />
                     <span
                       className={cn(
-                        "font-mono text-[11px] uppercase tracking-widest",
+                        "text-sm font-medium",
                         // Four labels don't fit side by side on the narrowest phones.
-                        id === step ? "text-foreground" : "text-muted-foreground/70 max-[374px]:sr-only",
+                        id === step ? "text-foreground" : "text-muted-foreground max-sm:sr-only",
                       )}
                     >
                       <span className="sr-only">Step {index + 1}: </span>
@@ -412,14 +415,14 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
               {step === "package" && (
                 <fieldset className="grid gap-4">
                   <legend className="contents">
-                    <h3 ref={headingRef} tabIndex={-1} className={headingClass}>
-                      What should we start from?
+                    <h3 ref={headingRef} tabIndex={-1} className={cn(headingClass, requiredClass)}>
+                      What do you need?
                     </h3>
                   </legend>
                   {packageGroups.map((group, index) => (
                     <div
                       key={group.title}
-                      className={cn("grid gap-3", index > 0 && "mt-2 border-t border-border/50 pt-5")}
+                      className={cn("grid gap-3", index > 0 && "mt-2 border-t border-border pt-5")}
                     >
                       <p className={labelClass}>{group.title}</p>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -433,14 +436,14 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                               onChange={() => selectPackage(entry.id)}
                               aria-invalid={errors.packageId ? true : undefined}
                               aria-describedby={errors.packageId ? "brief-package-error" : undefined}
-                              className="accent-accent"
+                              className="h-4 w-4 shrink-0 accent-star"
                             />
                             <span className="grid flex-1 gap-0.5">
                               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                                <span className="text-sm font-semibold text-foreground">{entry.name}</span>
-                                <span className="text-xs text-muted-foreground">{formatRange(entry.price)}</span>
+                                <span className="font-semibold text-foreground">{entry.name}</span>
+                                <span className="text-sm text-muted-foreground">{formatRange(entry.price)}</span>
                               </span>
-                              <span className="text-xs text-muted-foreground">{entry.shortFor}</span>
+                              <span className="text-sm text-muted-foreground">{entry.shortFor}</span>
                             </span>
                           </label>
                         ))}
@@ -466,8 +469,8 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                     )}
                   </p>
                   {availableAddons.length === 0 && (
-                    <p className="rounded-lg border border-border/60 bg-background/40 p-4 text-sm text-muted-foreground">
-                      No extras for this package — continue to the next step.
+                    <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+                      There are no extras for this package. Go to the next step.
                     </p>
                   )}
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -479,14 +482,14 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                           value={addon.id}
                           checked={activeAddonIds.includes(addon.id)}
                           onChange={() => toggleAddon(addon.id)}
-                          className="mt-1 accent-accent"
+                          className="mt-1 h-4 w-4 shrink-0 accent-star"
                         />
                         <span className="grid gap-1">
-                          <span className="text-sm font-semibold text-foreground">{addon.label}</span>
-                          <span className="text-xs leading-relaxed text-muted-foreground">
+                          <span className="font-semibold text-foreground">{addon.label}</span>
+                          <span className="text-sm leading-relaxed text-muted-foreground">
                             {addon.description}
                           </span>
-                          <span className="text-xs text-accent/90">{formatAddonPrice(addon, packageId)}</span>
+                          <span className="text-sm font-medium text-star">{formatAddonPrice(addon, packageId)}</span>
                         </span>
                       </label>
                     ))}
@@ -516,9 +519,9 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                             value={entry.id}
                             checked={details.impression === entry.id}
                             onChange={update("impression")}
-                            className="accent-accent"
+                            className="h-4 w-4 shrink-0 accent-star"
                           />
-                          <span className="text-sm font-semibold text-foreground">{entry.label}</span>
+                          <span className="font-semibold text-foreground">{entry.label}</span>
                         </label>
                       ))}
                     </div>
@@ -564,6 +567,9 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                   <h3 ref={headingRef} tabIndex={-1} className={headingClass}>
                     Tell me about the project
                   </h3>
+                  <p className="-mt-3 text-sm text-muted-foreground">
+                    <span className="text-accent" aria-hidden="true">*</span> Required fields
+                  </p>
 
                   <fieldset className="grid gap-3">
                     <legend className={cn(labelClass, "mb-3")}>Timeline</legend>
@@ -577,11 +583,11 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                             checked={timeline === entry.id}
                             onChange={update("timeline")}
                             disabled={isSending}
-                            className="mt-1 accent-accent"
+                            className="mt-1 h-4 w-4 shrink-0 accent-star"
                           />
                           <span className="grid gap-0.5">
-                            <span className="text-sm font-semibold text-foreground">{entry.label}</span>
-                            <span className="text-xs text-muted-foreground">{entry.description}</span>
+                            <span className="font-semibold text-foreground">{entry.label}</span>
+                            <span className="text-sm text-muted-foreground">{entry.description}</span>
                           </span>
                         </label>
                       ))}
@@ -589,12 +595,13 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                   </fieldset>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div className="grid gap-2">
-                      <label htmlFor="brief-name" className={labelClass}>
+                      <label htmlFor="brief-name" className={cn(labelClass, requiredClass)}>
                         Name
                       </label>
                       <input
                         id="brief-name"
                         name="name"
+                        required
                         type="text"
                         autoComplete="name"
                         maxLength={NAME_MAX}
@@ -610,12 +617,13 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                     </div>
 
                     <div className="grid gap-2">
-                      <label htmlFor="brief-email" className={labelClass}>
+                      <label htmlFor="brief-email" className={cn(labelClass, requiredClass)}>
                         Email
                       </label>
                       <input
                         id="brief-email"
                         name="email"
+                        required
                         type="email"
                         autoComplete="email"
                         inputMode="email"
@@ -635,7 +643,7 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                   <div className="grid gap-2">
                     <label htmlFor="brief-current-site" className={labelClass}>
                       Current site or Instagram{" "}
-                      <span className="normal-case tracking-normal">(optional)</span>
+                      <span className="font-normal text-muted-foreground">(optional)</span>
                     </label>
                     <input
                       id="brief-current-site"
@@ -653,16 +661,17 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                   </div>
                   <div className="mt-2 grid gap-2">
                     <div className="flex items-baseline justify-between gap-4">
-                      <label htmlFor="brief-message" className={labelClass}>
+                      <label htmlFor="brief-message" className={cn(labelClass, requiredClass)}>
                         About the project
                       </label>
-                      <span className="text-[11px] tabular-nums text-muted-foreground/70">
+                      <span className="text-sm tabular-nums text-muted-foreground">
                         {details.message.length}/{MESSAGE_MAX}
                       </span>
                     </div>
                     <textarea
                       id="brief-message"
                       name="message"
+                      required
                       rows={5}
                       maxLength={MESSAGE_MAX}
                       placeholder="What does your business do, and when would you like to launch? Mention bookings or payments if you need them."
@@ -697,9 +706,9 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
               {/* On phones the summary panel sits below the whole form, so the
                   running estimate is repeated here, next to the buttons. */}
               {estimate && (
-                <p className="mt-8 flex items-baseline justify-between gap-4 border-t border-border/50 pt-5 lg:hidden">
+                <p className="mt-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-5 lg:hidden">
                   <span className={labelClass}>Estimated price</span>
-                  <span className="font-mono text-lg font-bold text-foreground">{formatEstimate(estimate)}</span>
+                  <span className="whitespace-nowrap text-xl font-bold text-star">{formatEstimate(estimate)}</span>
                 </p>
               )}
 
@@ -720,7 +729,7 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
                 )}
 
                 {step !== "project" ? (
-                  <Button type="submit" variant="accent" className="gap-2">
+                  <Button type="submit" variant="accent" size="lg" className="gap-2">
                     {isStepEmpty ? "Skip" : "Next"}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -761,21 +770,21 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
           cut off and out of reach. */}
       <aside
         aria-label="Your selection"
-        className="rounded-xl border border-border/80 bg-card/30 p-6 backdrop-blur-md lg:[@media(min-height:900px)]:sticky lg:[@media(min-height:900px)]:top-28"
+        className="band band-mist rounded-lg p-6 shadow-[0_40px_80px_-24px_rgb(0_0_0/0.9)] lg:[@media(min-height:900px)]:sticky lg:[@media(min-height:900px)]:top-28"
       >
-        <p className={labelClass}>Your selection</p>
+        <h3 className="font-semibold text-foreground">Your selection</h3>
         {selectedPackage && (
-          <p className="mt-2 font-mono text-lg font-semibold text-foreground">{selectedPackage.name}</p>
+          <p className="mt-1 text-xl font-bold tracking-tight text-foreground">{selectedPackage.name}</p>
         )}
         {/* The price sits at the top, so it stays in view while add-ons are
             ticked, even on short screens where the panel is not sticky. */}
-        <div className="mt-4 border-b border-border/50 pb-5">
-          <p className={labelClass}>Estimated price</p>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground" aria-live="polite">
+        <div className="mt-4 border-b border-border pb-5">
+          <p className="text-sm text-muted-foreground">Estimated price</p>
+          <p className="mt-2 text-[1.375rem] font-extrabold leading-tight tracking-tight text-star" aria-live="polite">
             {estimate ? formatEstimate(estimate) : "—"}
           </p>
           {estimate?.exceedsPackage && selectedPackage && (
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               This is a lot for {selectedPackage.name}.{" "}
               {nextPackage ? `${nextPackage.name} may fit better, let's talk.` : "Let's talk about the best way to do it."}
             </p>
@@ -784,28 +793,28 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
         {selectedPackage ? (
           <>
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{selectedPackage.bestFor}</p>
-            <ul className="mt-4 grid gap-2 text-sm">
+            <ul className="mt-4 grid gap-2.5 text-[0.9375rem] leading-snug">
               {selectedPackage.includes.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-foreground">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
                   {item}
                 </li>
               ))}
               {activeAddonIds.map((id) => (
                 <li key={id} className="flex items-start gap-2 text-foreground">
-                  <Plus className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <Plus className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
                   {findAddon(id)?.label}
                 </li>
               ))}
               {selectedTimeline && selectedTimeline.multiplier !== 1 && (
                 <li className="flex items-start gap-2 text-foreground">
-                  <Plus className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <Plus className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
                   {selectedTimeline.label} timeline (+{Math.round((selectedTimeline.multiplier - 1) * 100)}%)
                 </li>
               )}
               {selectedImpression && selectedImpression.id !== "unsure" && (
                 <li className="flex items-start gap-2 text-muted-foreground">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent/70" aria-hidden="true" />
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
                   Feel: {selectedImpression.label}
                 </li>
               )}
@@ -816,9 +825,9 @@ export default function ProjectBrief({ packageId, onPackageChange }: ProjectBrie
             Pick a package to see what's included.
           </p>
         )}
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground/80">
-          Launch prices in CAD, no sales tax. A rough range, not a quote —
-          you'll get a fixed price after a short call.
+        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+          Launch prices in CAD, no sales tax. This is a rough range. You'll
+          get a fixed price after a short call.
         </p>
       </aside>
     </div>
