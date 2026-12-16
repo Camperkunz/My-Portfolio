@@ -2,9 +2,13 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 
 import { imageDimensions } from "@/data/imageDimensions";
+import { responsive } from "@/lib/responsiveImage";
 import type { ProjectComparison as ComparisonPair } from "@/types/portfolio";
 
 const START = 50;
+
+/** The slider fills the content column. */
+const SIZES = "(min-width: 1152px) 1104px, calc(100vw - 3rem)";
 
 /**
  * Before/after slider for redesign case studies.
@@ -51,7 +55,7 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
   };
 
   return (
-    <div className="md:col-span-8">
+    <div>
       {pairs.length > 1 && (
         <div
           role="tablist"
@@ -74,7 +78,7 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(index)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
-                className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                className={`-mb-px border-b-2 pb-3 pt-2 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                   selected
                     ? "border-accent text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -93,11 +97,12 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
         aria-labelledby={pairs.length > 1 ? `${baseId}-tab-${active}` : undefined}
       >
         <div
-          className="relative select-none overflow-hidden rounded-lg border border-border/60 bg-card/30"
+          className="relative select-none overflow-hidden rounded-lg bg-card"
           style={dims ? { aspectRatio: `${dims.w} / ${dims.h}` } : undefined}
         >
           <img
             src={pair.before.src}
+            {...responsive(pair.before.src, SIZES)}
             alt={pair.before.alt}
             width={dims?.w}
             height={dims?.h}
@@ -108,6 +113,7 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
           />
           <img
             src={pair.after.src}
+            {...responsive(pair.after.src, SIZES)}
             alt={pair.after.alt}
             width={dims?.w}
             height={dims?.h}
@@ -118,10 +124,10 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
             style={{ clipPath: `inset(0 0 0 ${position}%)` }}
           />
 
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-white backdrop-blur-sm sm:bottom-4 sm:left-4">
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded bg-black/75 px-2.5 py-1 text-sm font-medium text-white sm:bottom-4 sm:left-4">
             Before
           </span>
-          <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-accent px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-accent-foreground sm:bottom-4 sm:right-4">
+          <span className="pointer-events-none absolute bottom-3 right-3 rounded bg-black/75 px-2.5 py-1 text-sm font-medium text-white sm:bottom-4 sm:right-4">
             After
           </span>
 
@@ -145,7 +151,7 @@ export default function ProjectComparison({ pairs }: { pairs: ComparisonPair[] }
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-black/50 text-white shadow-lg backdrop-blur-sm transition-transform peer-hover:scale-110 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background"
+            className="pointer-events-none absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-black/75 text-white shadow-lg transition-transform peer-hover:scale-110 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background"
             style={{ left: `${position}%` }}
           >
             <ChevronsLeftRight className="h-5 w-5" />

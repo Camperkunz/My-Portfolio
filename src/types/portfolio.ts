@@ -3,6 +3,10 @@ export interface Experience {
   role: string;
   period: string;
   description: string[];
+  /** The one result to remember, shown large. */
+  highlight?: { value: string; label: string };
+  /** Case study of this work, linked by the logo of the client it was made for. */
+  project?: { id: string; logo: string; client: string };
 }
 
 export interface Education {
@@ -33,7 +37,7 @@ export interface Client {
   url?: string;
 }
 
-/** A single headline number shown under the project goal. */
+/** A single headline number shown right after the challenge. */
 export interface ProjectMetric {
   value: string;
   label: string;
@@ -45,17 +49,23 @@ export interface ProjectMedia {
   alt: string;
 }
 
+/** One step of "What I did": a short title and two or three sentences with a real detail. */
+export interface ProjectStep {
+  title: string;
+  body: string;
+}
+
+/** One technical decision, shown under "Under the hood". */
+export interface ProjectDeepDive {
+  title: string;
+  /** What was decided and why, in three or four short sentences. */
+  body: string;
+}
+
 /**
  * One before/after pair for the comparison slider on a redesign case study.
  * Both shots should share the same aspect ratio so the slider lines them up.
  */
-/** One technical decision, folded away under "Under the hood". */
-export interface ProjectDeepDive {
-  title: string;
-  /** What was decided and why, in two or three sentences. */
-  body: string;
-}
-
 export interface ProjectComparison {
   /** Short tab label, e.g. "Home page". */
   label: string;
@@ -66,16 +76,17 @@ export interface ProjectComparison {
 /**
  * Case-study contract.
  *
- * Copy is intentionally short: `goal` is the single statement a reader should
- * remember, `challenge` / `approach` / `outcome` replace the old long-form
- * overview/problem/solution/results blocks, and `metrics` carry the numbers
- * that used to be buried in prose.
+ * Each idea is said once. The page reads top to bottom as a story: `goal` and
+ * `brief` (how it started), `challenge`, `metrics` (the numbers), `approach`
+ * (what I did), then `outcome` (results). `deepDive` is the technical layer for developers.
  */
 export interface Project {
   id: string;
   title: string;
   /** One sentence used on cards and in SEO descriptions (80–155 chars). */
   shortDescription: string;
+  /** Search and link-preview texts, when the ones on the page only make sense there. */
+  seo?: { title: string; description: string };
   year: string;
   /** Short type shown on cards: Work, Freelance, Personal, Study. */
   category: string;
@@ -86,17 +97,17 @@ export interface Project {
   timeline?: string;
   platform?: string;
   role?: string;
-  /** One large statement: the goal of the collaboration. */
+  /** How it started: who needed what. Two or three short sentences. */
   goal: string;
-  /** One-sentence standfirst shown under the "Goal of the collaboration" heading. */
+  /** One-sentence standfirst shown under the goal. */
   brief: string;
   challenge: string;
-  /** Exactly three short, scannable actions. */
-  approach: string[];
+  /** Three or four steps; screenshots are assigned in projectLooks.ts. */
+  approach: ProjectStep[];
   outcome: string;
-  /** Optional extra layer for curious readers: the decisions behind the work. */
-  deepDive?: ProjectDeepDive[];
-  /** Exactly three metrics. */
+  /** Extra layer for developers and the curious. Three notes fill the row. */
+  deepDive: ProjectDeepDive[];
+  /** Exactly three metrics, the strongest first. */
   metrics: ProjectMetric[];
   gallery?: ProjectMedia[];
   /** Before/after pairs for redesigns, shown as a comparison slider. */

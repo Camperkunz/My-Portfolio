@@ -14,12 +14,11 @@ export default function UnderDevelopmentBadge({ size = "default", className }: U
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-md border border-accent/30 bg-accent/10 font-medium text-accent",
-        size === "sm" ? "h-9 px-3 text-xs" : "h-10 px-4 text-sm",
+        "inline-flex items-center rounded-md border border-foreground/30 bg-background/60 font-medium text-foreground",
+        size === "sm" ? "h-9 px-3 text-sm" : "h-11 px-4 text-base",
         className,
       )}
     >
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
       Under development
     </span>
   );
