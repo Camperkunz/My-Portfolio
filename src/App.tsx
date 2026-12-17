@@ -1,17 +1,19 @@
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
+import ErrorBoundary from "./components/portfolio/ErrorBoundary";
 import ScrollToTop from "./components/portfolio/animations/ScrollToTop";
 import { usePageMeta } from "./hooks/usePageMeta";
+import { lazyPage } from "@/lib/lazyPage";
 import { initAutoTracking, observeSections, trackPageview } from "@/lib/analytics";
 
 // Route-level code splitting: ProjectPage and AllProjectsPage (and their
 // heavy deps like react-icons/si) load only when those routes are visited.
-const ProjectPage = lazy(() => import("./pages/ProjectPage"));
-const AllProjectsPage = lazy(() => import("./pages/AllProjectsPage"));
-const ServicesPage = lazy(() => import("./pages/ServicesPage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+const ProjectPage = lazyPage(() => import("./pages/ProjectPage"));
+const AllProjectsPage = lazyPage(() => import("./pages/AllProjectsPage"));
+const ServicesPage = lazyPage(() => import("./pages/ServicesPage"));
+const NotFound = lazyPage(() => import("./pages/NotFound"));
 
 
 // 2. Tracking component — sends a pageview for every SPA route change once
@@ -57,15 +59,17 @@ export const AppRoutes = () => (
     <AnalyticsTracker />
     <ScrollToTop />
     <Toaster />
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/projects" element={<AllProjectsPage />} />
-        <Route path="/project/:id" element={<ProjectPage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/projects" element={<AllProjectsPage />} />
+          <Route path="/project/:id" element={<ProjectPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   </>
 );
 
