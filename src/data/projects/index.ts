@@ -3,7 +3,6 @@ import { Project } from "@/types/portfolio";
 import portfolio from "./portfolio";
 import uniqueEcommerce from "./unique-ecommerce";
 import cicanCampusLivingLabs from "./cican-campus-living-labs";
-import loopstudios from "./loopstudios";
 import advocacyCaot from "./advocacy-caot";
 import findYourSpot from "./find-your-spot";
 import dianaWedding from "./diana-wedding";
@@ -20,5 +19,4 @@ export const projects: Project[] = [
     cicanCampusLivingLabs,
     portfolio,
     advocacyCaot,
-    loopstudios,
 ];

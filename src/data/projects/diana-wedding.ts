@@ -2,9 +2,9 @@ import { Project } from "@/types/portfolio";
 
 const dianaWedding: Project = {
     id: "diana-wedding",
-    title: "Diana Voloshina — Wedding Planner",
+    title: "Diana Voloshina — Wedding Planner Website",
     shortDescription:
-        "A calm, editorial site that lets couples compare packages and send fully qualified enquiries.",
+        "A new website for a wedding planner, built from scratch: it opens 8 seconds faster on phones, and she edits every page herself.",
     thumbnailImageUrl: "/diana-wedding/main.webp",
     imageUrl: "/diana-wedding/main.webp",
     year: "2026",
@@ -14,43 +14,100 @@ const dianaWedding: Project = {
     location: "Ottawa, Canada",
     platform: "Next.js + Sanity",
     role: "Design & full-stack development",
-    goal: "Give couples one calm place to understand the service, see real weddings and send an enquiry that arrives already qualified.",
+    goal:
+        "Couples trust a wedding planner with one of the biggest days of their lives, and the website is where that trust starts. Diana's old one was made in an outdated site builder and took far too long to open.",
     brief:
-        "A Next.js and Sanity site for Diana Voloshina, where the content model had to let a non-developer edit every page.",
+        "I replaced it with a new website built from scratch: the design, the code, the editing panel and the inquiry form.",
     challenge:
-        "The brand needed a premium, editorial web presence that explains a personal service clearly and makes enquiry details effortless to collect. Old website was slow, confusing and hard to update, so the new site had to be fast, clear and easy to maintain.",
+        "The site had to look as good as the weddings on it, carry full photo albums and still open fast on a phone. It also had to belong to Diana: every text, price and photo, changed by her, without a developer.",
     approach: [
-        "Designed a warm, editorial visual system around real wedding photography",
-        "Built a content model in Sanity that lets Diana edit every page without code",
-        "Connected an enquiry form with Resend that sends submissions straight to email",
-        "Optimized the site for speed, accessibility and SEO with Next.js and Tailwind CSS",
-        "Deployed the site on Cloudflare Pages for fast, global delivery",
+        {
+            title: "A website as beautiful as the weddings on it",
+            body: "Warm colours, a lot of air and big photos on every page. When the pictures are this good, the design makes room for them.",
+        },
+        {
+            title: "Every wedding gets its own story",
+            body: "The portfolio opens into full albums, one for each couple. Photos load in parts and in the right size for each screen, so even a big wedding opens fast.",
+        },
+        {
+            title: "Every page is hers to change",
+            body: "Home, about, services, weddings, backstage videos, questions and contacts: I built an editing panel behind all of it. Diana changes texts, prices, photos and even the brand colours without a developer.",
+        },
+        {
+            title: "A new album in one drag",
+            body: "Diana drops in all the photos at once, drags them into order, and the first one becomes the cover.",
+        },
+        {
+            title: "First messages with real details",
+            body: "The inquiry form asks about guests, venue and service, so Diana can answer with something useful straight away.",
+        },
+        {
+            title: "Easy to find in Ottawa",
+            body: "Every page and album has its own title, description and place in the sitemap, so couples can find Diana through Google.",
+        },
     ],
     outcome:
-        "Couples can now explore the full service, compare packages, browse real weddings and send a complete enquiry — while Diana edits all content in Sanity, without code.",
-    // Scope metrics: known facts about the build. Swap for measured analytics when available.
+        "Diana has a website that matches the level of her work, and she runs it herself. Her clients have even messaged her to say how beautiful and easy to use it is.",
+    deepDive: [
+        {
+            title: "Edits go live in seconds",
+            body: "Pages are cached on Cloudflare's edge with Next.js incremental static regeneration. When Diana publishes in Sanity, a webhook reports what type of content changed and revalidateTag refreshes only the pages that use it.",
+        },
+        {
+            title: "Albums load in parts",
+            body: "The album editor is a custom React input for Sanity Studio with bulk upload and drag-and-drop sorting. On the site, a Server Action loads twelve photos at a time, and srcset picks the right size for each screen.",
+        },
+        {
+            title: "Colours come from the CMS",
+            body: "The palette, logo, menu and footer are Sanity documents, just like the texts. Next.js reads the colours on the server and turns them into CSS custom properties that Tailwind uses across the site.",
+        },
+    ],
     metrics: [
-        { value: "Dynamic", label: "content management system" },
-        { value: "+70 points", label: "in Google Page Speed analytics" },
-        { value: "-8 seconds", label: "of load time on mobile" },
+        { value: "+57", label: "points in Google's mobile speed score: from 37 on the old website to 94 (Lighthouse)" },
+        { value: "−8 sec", label: "of loading time on phones, compared with the old website" },
+        { value: "100", label: "out of 100 for accessibility, best practices and SEO" },
     ],
     gallery: [
         {
-            src: "/diana-wedding/services.webp",
-            alt: "Service packages and the five-step planning process",
+            src: "/diana-wedding/main.webp",
+            alt: "The first screen of the website",
+        },
+        {
+            src: "/diana-wedding/scene-site.webp",
+            alt: "The home page from top to bottom: welcome, reviews, real weddings and the planning process",
+        },
+        {
+            src: "/diana-wedding/scene-weddings.webp",
+            alt: "The portfolio with six weddings and the album of Victoria and Gary",
+        },
+        {
+            src: "/diana-wedding/scene-pages.webp",
+            alt: "Four more pages: about Diana, services, backstage and common questions",
+        },
+        {
+            src: "/diana-wedding/scene-home.webp",
+            alt: "The home page on a computer and on a phone",
+        },
+        {
+            src: "/diana-wedding/scene-album.webp",
+            alt: "A wedding album with a photo grid",
+        },
+        {
+            src: "/diana-wedding/scene-form.webp",
+            alt: "The inquiry form, with questions about the event",
         },
         {
             src: "/diana-wedding/portfolio.webp",
-            alt: "Gallery of real weddings from the portfolio",
+            alt: "Real weddings in the portfolio",
         },
         {
-            src: "/diana-wedding/contact.webp",
-            alt: "Inquiry form collecting event details",
+            src: "/diana-wedding/services.webp",
+            alt: "Service packages on the home page",
         },
         {
             src: "/diana-wedding/cta.webp",
-            alt: "Call-to-action section on the new wedding planner website",
-        }
+            alt: "The closing section that invites couples to write",
+        },
     ],
     techStack: ["Next.js", "TypeScript", "Sanity", "Tailwind CSS", "Cloudflare"],
     liveUrl: "https://dianavoloshina.com",
