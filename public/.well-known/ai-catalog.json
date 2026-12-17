@@ -11,8 +11,8 @@
       "displayName": "Anna Nikiforova — Portfolio",
       "type": "text/html",
       "url": "https://annanikiforova.vercel.app/",
-      "description": "Portfolio and project showcase of Anna Nikiforova, a React Frontend Developer based in Ottawa, Canada.",
-      "tags": ["portfolio", "frontend", "react", "typescript", "resume"],
+      "description": "Website projects, packages with prices and work experience of Anna Nikiforova, a full-stack developer in Ottawa, Canada.",
+      "tags": ["portfolio", "full-stack", "react", "typescript", "resume"],
       "representativeQueries": [
         "What projects has Anna Nikiforova built?",
         "What is Anna Nikiforova's tech stack and experience?",

@@ -1,17 +1,18 @@
-# Anna Nikiforova — React Frontend Developer
+# Anna Nikiforova, full-stack developer in Ottawa
 
-> Ottawa-based React Frontend Developer building responsive, accessible and polished web experiences with React, JavaScript, TypeScript and Tailwind CSS. This site is a portfolio presenting projects, work experience, skills, education and contact information.
+> I design and build websites for small businesses in Ottawa and across Canada, with React, TypeScript, Next.js and Shopify, and admin panels so owners can update their own site. I am also looking for a full-time job as a full-stack developer, in Ottawa or remote in Canada.
 
 ## Pages
 
-- [Projects](https://annanikiforova.vercel.app/projects): Selected frontend projects with case studies, tech stacks, screenshots and live demos.
-- [About](https://annanikiforova.vercel.app/#about): Professional summary, years of experience, certifications and core skills.
-- [Clients](https://annanikiforova.vercel.app/#clients): Companies and organisations whose websites were designed and built.
-- [Experience](https://annanikiforova.vercel.app/#experience): Work history as a Frontend Developer.
-- [Education](https://annanikiforova.vercel.app/#education): Education background and certifications.
-- [Contact](https://annanikiforova.vercel.app/#contact): Get in touch by email, GitHub or LinkedIn.
-- [Resume PDF](https://annanikiforova.vercel.app/anna-nikiforova-resume.pdf): Downloadable resume.
+- [Projects](https://annanikiforova.vercel.app/projects): Case studies with the task, the work, the results and the technical side.
+- [Services](https://annanikiforova.vercel.app/services): Website packages with prices in CAD, add-ons, the process, an FAQ and a brief with a live estimate.
+- [About](https://annanikiforova.vercel.app/#about): Who I am, and my education.
+- [Clients](https://annanikiforova.vercel.app/#clients): Businesses and organizations I have worked with.
+- [Experience](https://annanikiforova.vercel.app/#experience): Work history as a web developer.
+- [Skills](https://annanikiforova.vercel.app/#skills): Tools I work with, by project.
+- [Contact](https://annanikiforova.vercel.app/#contact): Contact form, email, LinkedIn and GitHub.
+- [Resume PDF](https://annanikiforova.vercel.app/anna-nikiforova-developer-resume.pdf): Downloadable resume.
 
 ## Optional
 
-- [Home](https://annanikiforova.vercel.app/): Portfolio homepage with the full single-page overview.
+- [Home](https://annanikiforova.vercel.app/): The full overview on a single page.

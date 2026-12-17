@@ -4,10 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 
 import { usePageMeta } from "../src/hooks/usePageMeta";
-import { SITE_URL } from "../src/lib/seo";
-import { projects } from "../src/data/projects";
-
-const portfolioProject = projects.find((project) => project.id === "portfolio")!;
+import { SITE_URL, getRouteMeta } from "../src/lib/seo";
 
 const PageMeta = () => {
   usePageMeta();
@@ -31,14 +28,15 @@ afterEach(() => {
 
 describe("usePageMeta", () => {
   it("writes route-specific tags for a project page", () => {
+    const { title } = getRouteMeta("/project/portfolio");
     renderAt("/project/portfolio");
 
-    expect(document.title).toBe(`${portfolioProject.title} — Frontend | Anna Nikiforova`);
+    expect(document.title).toBe(title);
     expect(document.head.querySelector("link[rel='canonical']")?.getAttribute("href")).toBe(
       `${SITE_URL}/project/portfolio`,
     );
     expect(metaContent("meta[property='og:url']")).toBe(`${SITE_URL}/project/portfolio`);
-    expect(metaContent("meta[property='og:title']")).toContain(portfolioProject.title);
+    expect(metaContent("meta[property='og:title']")).toBe(title);
     expect(metaContent("meta[name='robots']")).toBe("index, follow");
     expect(metaContent("meta[property='og:image']")).toMatch(/^https:\/\//);
     expect(metaContent("meta[property='og:image:width']")).toMatch(/^\d+$/);

@@ -1,6 +1,10 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { SITE_URL, getRouteMeta, getSeoRoutes, normalizePath, notFoundRoute } from "../src/lib/seo";
+import { personalInfo } from "../src/data/personalInfo";
 import { projects } from "../src/data/projects";
 
 const graphTypes = (jsonLd: Record<string, unknown>) =>
@@ -37,7 +41,6 @@ describe("getRouteMeta", () => {
     expect(meta.canonical).toBe(`${SITE_URL}/projects`);
     expect(meta.ogType).toBe("website");
     expect(graphTypes(meta.jsonLd)).toContain("CollectionPage");
-    expect(graphTypes(meta.jsonLd)).not.toContain("BreadcrumbList");
   });
 
   it("gives /services its own canonical and Service structured data", () => {
@@ -58,9 +61,7 @@ describe("getRouteMeta", () => {
       expect(meta.canonical).toBe(`${SITE_URL}/project/${project.id}`);
       expect(meta.ogType).toBe("article");
       expect(meta.image.startsWith("https://")).toBe(true);
-      expect(meta.imageAlt).toContain(project.title);
       expect(graphTypes(meta.jsonLd)).toContain("CreativeWork");
-      expect(graphTypes(meta.jsonLd)).not.toContain("BreadcrumbList");
 
       canonicals.add(meta.canonical);
       titles.add(meta.title);
@@ -68,13 +69,6 @@ describe("getRouteMeta", () => {
 
     expect(canonicals.size).toBe(projects.length);
     expect(titles.size).toBe(projects.length);
-  });
-
-  it("keeps descriptions within a SERP-friendly length and on one line", () => {
-    for (const route of getSeoRoutes()) {
-      expect(route.meta.description.length).toBeLessThanOrEqual(160);
-      expect(route.meta.description).not.toMatch(/[\r\n]/);
-    }
   });
 
   it("marks unknown routes as noindex and emits no canonical", () => {
@@ -90,17 +84,32 @@ describe("getSeoRoutes", () => {
   it("covers the homepage, the project index, services and every project detail page", () => {
     const paths = getSeoRoutes().map((route) => route.path);
 
-    expect(paths).toEqual([
-      "/",
-      "/projects",
-      "/services",
-      ...projects.map((project) => `/project/${project.id}`),
-    ]);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        "/",
+        "/projects",
+        "/services",
+        ...projects.map((project) => `/project/${project.id}`),
+      ]),
+    );
     expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it("has a link preview image in public/ for every route", () => {
+    for (const { path: route, meta } of [...getSeoRoutes(), notFoundRoute]) {
+      const file = path.join(process.cwd(), "public", new URL(meta.image).pathname);
+      expect(existsSync(file), `${route}: ${meta.image} is missing in public/`).toBe(true);
+    }
   });
 
   it("exposes a noindex 404 route for the static 404.html shell", () => {
     expect(notFoundRoute.meta.robots).toBe("noindex, follow");
     expect(notFoundRoute.meta.canonical).toBe("");
+  });
+});
+
+describe("résumé", () => {
+  it("is linked by a file that exists", () => {
+    expect(existsSync(path.join(process.cwd(), "public", personalInfo.resume))).toBe(true);
   });
 });

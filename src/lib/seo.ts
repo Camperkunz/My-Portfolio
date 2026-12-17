@@ -1,6 +1,5 @@
 import { projects } from "../data/projects";
 import { personalInfo } from "../data/personalInfo";
-import { imageDimensions } from "../data/imageDimensions";
 import { CURRENCY, servicePackages } from "../data/services";
 
 /**
@@ -21,16 +20,24 @@ export const SITE_URL = "https://annanikiforova.vercel.app";
 export const SITE_NAME = "Anna Nikiforova — Portfolio";
 export const PERSON_NAME = personalInfo.name;
 
-export const DEFAULT_TITLE = "Anna Nikiforova — React Frontend Developer in Ottawa";
+export const DEFAULT_TITLE = "Anna Nikiforova — Full-Stack Web Developer in Ottawa";
 export const DEFAULT_DESCRIPTION =
-  "Ottawa-based React Frontend Developer building responsive, accessible and polished web experiences with React, JavaScript, TypeScript and Tailwind CSS.";
+  "Websites for small businesses in Ottawa and across Canada that look good, work well and come with an admin panel you run yourself. Full-stack developer.";
 
-export const OG_IMAGE = {
-  url: `${SITE_URL}/portfolio/portfolio-og.jpg`,
-  width: 1200,
-  height: 630,
-  alt: "Anna Nikiforova — React Frontend Developer Portfolio",
-};
+/** Every link preview in `public/og/` is a JPG of this size: not all apps show WebP. */
+const OG_SIZE = { imageWidth: 1200, imageHeight: 630 };
+
+/**
+ * Link preview for a page. Vercel serves images as immutable for a year and
+ * social networks cache them too, so a redrawn preview needs a new file name.
+ */
+const ogImage = (name: string, imageAlt: string) => ({
+  image: `${SITE_URL}/og/${name}.jpg`,
+  imageAlt,
+  ...OG_SIZE,
+});
+
+const HOME_OG_IMAGE = ogImage("home", "Anna Nikiforova, full-stack developer in Ottawa");
 
 export const absoluteUrl = (path: string) =>
   path.startsWith("http") ? path : `${SITE_URL}${path}`;
@@ -79,9 +86,13 @@ const personNode = {
     "React",
     "TypeScript",
     "JavaScript",
+    "Next.js",
     "Tailwind CSS",
     "Shopify",
-    "Frontend Development",
+    "Full-Stack Development",
+    "Node.js",
+    "PHP",
+    "MySQL",
     "Web Accessibility",
     "Web Performance",
   ],
@@ -110,10 +121,7 @@ const notFoundMeta = (): RouteMeta => ({
   title: "Page Not Found — Anna Nikiforova",
   description: "This page does not exist.",
   canonical: "",
-  image: OG_IMAGE.url,
-  imageAlt: OG_IMAGE.alt,
-  imageWidth: OG_IMAGE.width,
-  imageHeight: OG_IMAGE.height,
+  ...HOME_OG_IMAGE,
   robots: "noindex, follow",
   ogType: "website",
   jsonLd: { "@context": "https://schema.org", "@graph": [personNode, websiteNode] },
@@ -123,10 +131,7 @@ const homeMeta = (): RouteMeta => ({
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
   canonical: `${SITE_URL}/`,
-  image: OG_IMAGE.url,
-  imageAlt: OG_IMAGE.alt,
-  imageWidth: OG_IMAGE.width,
-  imageHeight: OG_IMAGE.height,
+  ...HOME_OG_IMAGE,
   robots: "index, follow",
   ogType: "website",
   jsonLd: {
@@ -152,14 +157,11 @@ const homeMeta = (): RouteMeta => ({
 const projectsMeta = (): RouteMeta => {
   const url = `${SITE_URL}/projects`;
   return {
-    title: "Frontend Projects — Anna Nikiforova | React & TypeScript",
+    title: "Website Projects in React, Next.js & Shopify — Anna Nikiforova",
     description:
-      "Case studies of frontend projects by Anna Nikiforova: React, TypeScript, Shopify, Tailwind CSS and AI-assisted workflows — with goals, solutions and results.",
+      "Websites I designed and built for a restaurant, a fabric store, a wedding planner and national organizations: the task, the work and the results.",
     canonical: url,
-    image: OG_IMAGE.url,
-    imageAlt: OG_IMAGE.alt,
-    imageWidth: OG_IMAGE.width,
-    imageHeight: OG_IMAGE.height,
+    ...ogImage("projects", "Websites made by Anna Nikiforova"),
     robots: "index, follow",
     ogType: "website",
     jsonLd: {
@@ -171,8 +173,8 @@ const projectsMeta = (): RouteMeta => {
           "@type": "CollectionPage",
           "@id": `${url}#page`,
           url,
-          name: "Frontend Projects — Anna Nikiforova",
-          description: "All frontend projects and case studies built by Anna Nikiforova.",
+          name: "Website Projects — Anna Nikiforova",
+          description: "Websites and case studies by Anna Nikiforova.",
           isPartOf: { "@id": WEBSITE_ID },
           about: { "@id": PERSON_ID },
           hasPart: projects.map((project) => ({
@@ -189,15 +191,12 @@ const projectsMeta = (): RouteMeta => {
 const servicesMeta = (): RouteMeta => {
   const url = `${SITE_URL}/services`;
   const description =
-    "Websites and online stores for businesses in Ottawa and across Canada: landing pages, multi-page sites, Shopify stores and audits. Fixed prices, clear scope.";
+    "Website design and development for small businesses in Ottawa and across Canada: landing pages, business sites and Shopify stores. See prices and get an estimate.";
   return {
-    title: "Web Designer & Developer in Ottawa — Anna Nikiforova",
+    title: "Website Development in Ottawa: Packages — Anna Nikiforova",
     description,
     canonical: url,
-    image: OG_IMAGE.url,
-    imageAlt: OG_IMAGE.alt,
-    imageWidth: OG_IMAGE.width,
-    imageHeight: OG_IMAGE.height,
+    ...ogImage("services", "Website development in Ottawa: packages and prices for small businesses"),
     robots: "index, follow",
     ogType: "website",
     jsonLd: {
@@ -237,18 +236,13 @@ const servicesMeta = (): RouteMeta => {
 
 const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
   const url = `${SITE_URL}/project/${project.id}`;
-  const imagePath = project.thumbnailImageUrl || project.imageUrl;
-  const image = absoluteUrl(imagePath);
-  const dimensions = imageDimensions[imagePath];
+  const title = project.seo?.title ?? project.title;
+  const description = project.seo?.description ?? project.shortDescription;
   return {
-    title: `${project.title} — Frontend | Anna Nikiforova`,
-    description: toDescription(project.shortDescription),
+    title: `${title} | Anna Nikiforova`,
+    description: toDescription(description),
     canonical: url,
-    image,
-    imageAlt: `Screenshot of the ${project.title} project`,
-    // Real screenshot size so link previews are not cropped by wrong hints.
-    imageWidth: dimensions?.w ?? OG_IMAGE.width,
-    imageHeight: dimensions?.h ?? OG_IMAGE.height,
+    ...ogImage(project.id, `${title}, a project by Anna Nikiforova`),
     robots: "index, follow",
     ogType: "article",
     jsonLd: {
@@ -260,10 +254,10 @@ const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
           "@type": "CreativeWork",
           "@id": `${url}#work`,
           url,
-          name: project.title,
-          headline: project.title,
-          description: project.shortDescription,
-          image,
+          name: title,
+          headline: title,
+          description,
+          image: absoluteUrl(project.thumbnailImageUrl || project.imageUrl),
           inLanguage: "en",
           genre: project.category,
           keywords: project.techStack.join(", "),
