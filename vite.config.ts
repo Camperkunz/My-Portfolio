@@ -7,6 +7,7 @@ import type { IncomingMessage, ServerResponse } from "http";
 import type { ContactRequest, ContactResponse } from "./api/contact";
 import {
   getSeoRoutes,
+  isIndexable,
   notFoundRoute,
   SITE_URL,
   type RouteMeta,
@@ -234,7 +235,7 @@ function seoShellsAndCssInlining(): Plugin {
       }
 
       const lastMods = await readLastModified(distDir);
-      await fs.writeFile(path.join(distDir, "sitemap.xml"), buildSitemap(routes, lastMods));
+      await fs.writeFile(path.join(distDir, "sitemap.xml"), buildSitemap(routes.filter(isIndexable), lastMods));
     },
   };
 }

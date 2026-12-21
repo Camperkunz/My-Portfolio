@@ -1,9 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { SITE_URL, getRouteMeta, getSeoRoutes, normalizePath, notFoundRoute } from "../src/lib/seo";
+import { SITE_URL, getRouteMeta, getSeoRoutes, isIndexable, normalizePath, notFoundRoute } from "../src/lib/seo";
 import { personalInfo } from "../src/data/personalInfo";
 import { projects } from "../src/data/projects";
 
@@ -105,6 +105,25 @@ describe("getSeoRoutes", () => {
   it("exposes a noindex 404 route for the static 404.html shell", () => {
     expect(notFoundRoute.meta.robots).toBe("noindex, follow");
     expect(notFoundRoute.meta.canonical).toBe("");
+  });
+});
+
+describe("/brief", () => {
+  const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf-8");
+
+  it("gets its own shell but stays out of search and the sitemap", () => {
+    const route = getSeoRoutes().find((entry) => entry.path === "/brief")!;
+
+    expect(route.meta.robots).toMatch(/^noindex/);
+    expect(isIndexable(route)).toBe(false);
+    expect(read("vercel.json")).toContain("X-Robots-Tag");
+  });
+
+  // A robots.txt rule would stop crawlers from seeing the noindex, and tell everyone the address.
+  it("is not mentioned in public files", () => {
+    for (const file of ["robots.txt", "llms.txt", "sitemap.xml"]) {
+      expect(read(`public/${file}`), file).not.toContain("/brief");
+    }
   });
 });
 

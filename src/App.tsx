@@ -13,6 +13,7 @@ import { initAutoTracking, observeSections, trackPageview } from "@/lib/analytic
 const ProjectPage = lazyPage(() => import("./pages/ProjectPage"));
 const AllProjectsPage = lazyPage(() => import("./pages/AllProjectsPage"));
 const ServicesPage = lazyPage(() => import("./pages/ServicesPage"));
+const BriefPage = lazyPage(() => import("./pages/BriefPage"));
 const NotFound = lazyPage(() => import("./pages/NotFound"));
 
 
@@ -66,6 +67,8 @@ export const AppRoutes = () => (
           <Route path="/projects" element={<AllProjectsPage />} />
           <Route path="/project/:id" element={<ProjectPage />} />
           <Route path="/services" element={<ServicesPage />} />
+          {/* Unlisted: sent to clients by hand, so nothing on the site links to it. */}
+          <Route path="/brief" element={<BriefPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

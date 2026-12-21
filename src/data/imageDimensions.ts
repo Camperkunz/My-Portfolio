@@ -32,6 +32,7 @@ export const imageDimensions: Record<string, { w: number; h: number }> = {
   // Brand photos (Unsplash License), used in the hero and the footer.
   "/hero/mountains.webp": { w: 2400, h: 1589 },
   "/hero/peaks.webp": { w: 1600, h: 1068 },
+  "/hero/climb.webp": { w: 1600, h: 818 },
   "/hero/ridge.webp": { w: 1660, h: 500 },
   "/hero/sky.webp": { w: 2060, h: 860 },
   "/find-your-spot/scene-saved.webp": { w: 1600, h: 1000 },

@@ -82,6 +82,10 @@ describe("prerendered HTML", () => {
     expect(html).toMatch(/href="\/project\/[^"]+"/);
   });
 
+  it("never links to the unlisted /brief page", () => {
+    for (const path of paths) expect(serverHtml[path], path).not.toContain('href="/brief"');
+  });
+
   it.each(paths)("hydrates %s without mismatches", async (path) => {
     const container = document.createElement("div");
     container.innerHTML = serverHtml[path];

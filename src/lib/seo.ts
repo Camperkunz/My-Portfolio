@@ -234,6 +234,17 @@ const servicesMeta = (): RouteMeta => {
   };
 };
 
+/** Unlisted page: anyone with the link can open it, but it stays out of search and the sitemap. */
+const briefMeta = (): RouteMeta => ({
+  title: "Website Brief — Anna Nikiforova",
+  description: "A few questions about your business and your website. It takes about 6 minutes.",
+  canonical: `${SITE_URL}/brief`,
+  ...ogImage("brief", "Website brief by Anna Nikiforova"),
+  robots: "noindex, nofollow",
+  ogType: "website",
+  jsonLd: { "@context": "https://schema.org", "@graph": [personNode, websiteNode] },
+});
+
 const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
   const url = `${SITE_URL}/project/${project.id}`;
   const title = project.seo?.title ?? project.title;
@@ -277,6 +288,7 @@ export function getRouteMeta(pathname: string): RouteMeta {
   if (path === "/") return homeMeta();
   if (path === "/projects") return projectsMeta();
   if (path === "/services") return servicesMeta();
+  if (path === "/brief") return briefMeta();
 
   const match = /^\/project\/([^/]+)$/.exec(path);
   if (match) {
@@ -292,17 +304,20 @@ export interface SeoRoute {
   meta: RouteMeta;
 }
 
-/** Every route that gets its own static HTML shell + sitemap entry. */
+/** Every route that gets its own static HTML shell. The sitemap leaves out the noindex ones. */
 export function getSeoRoutes(): SeoRoute[] {
   return [
     { path: "/", meta: homeMeta() },
     { path: "/projects", meta: projectsMeta() },
     { path: "/services", meta: servicesMeta() },
+    { path: "/brief", meta: briefMeta() },
     ...projects.map((project) => ({
       path: `/project/${project.id}`,
       meta: projectMeta(project),
     })),
   ];
 }
+
+export const isIndexable = ({ meta }: SeoRoute) => !meta.robots.startsWith("noindex");
 
 export const notFoundRoute: SeoRoute = { path: "/404", meta: notFoundMeta() };

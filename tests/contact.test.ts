@@ -370,10 +370,58 @@ describe("POST /api/contact", () => {
       expect(payload.text).not.toContain("Current site:");
     });
 
+    it("accepts a current site written with https://www.", async () => {
+      const brief = { ...BRIEF_PAYLOAD.brief, currentSite: "https://www.example.com" };
+      const state = await submit(createRequest({ body: { ...BRIEF_PAYLOAD, brief } }));
+
+      expect(state.statusCode).toBe(200);
+    });
+
     it("rejects a brief attached to a non-freelance reason", async () => {
       const state = await submit(createRequest({ body: { ...BRIEF_PAYLOAD, reason: "job" } }));
 
       expect(state.statusCode).toBe(400);
+      expect(sendMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("with the client brief from /brief", () => {
+    const offer = "A <b>small</b> bakery\nfor local families.";
+    // The page sends no message; `undefined` is dropped from JSON.
+    const payload = { ...VALID_PAYLOAD, message: undefined, reason: "freelance", questionnaire: { offer, approval: "Just me" } };
+
+    it("sends the answers by email, escaped, with replies going to the client", async () => {
+      const state = await submit(createRequest({ body: payload }));
+
+      expect(state.statusCode).toBe(200);
+      const email = sendMock.mock.calls[0][0] as { html: string; text: string; replyTo: string };
+      expect(email.replyTo).toBe(VALID_PAYLOAD.email);
+      expect(email.text).toContain(offer);
+      expect(email.html).toContain("&lt;b&gt;small&lt;/b&gt;");
+      expect(email.html).not.toContain("<b>small");
+    });
+
+    it.each([
+      ["an unknown question", { questionnaire: { offer, price: "1" } }],
+      ["an option outside the list", { questionnaire: { offer, approval: "Free money" } }],
+      ["too many links", { questionnaire: { offer: "https://a.example https://b.example https://c.example" } }],
+      ["no answers", { questionnaire: null }],
+      ["another reason", { reason: "job" }],
+      ["a broken email address", { email: "nope" }],
+      ["a link in the name", { name: "www.spam.example" }],
+    ])("rejects %s", async (_name, overrides) => {
+      const state = await submit(createRequest({ body: { ...payload, ...overrides } }));
+
+      expect(state.statusCode).toBe(400);
+      expect(sendMock).not.toHaveBeenCalled();
+    });
+
+    it("goes through the same spam checks", async () => {
+      await submit(createRequest({ body: { ...payload, website_url_hp: "x" } }));
+      await submit(createRequest({ body: { ...payload, elapsedMs: 800 } }));
+      const forged = await submit(createRequest({ body: { ...payload, turnstileToken: "forged" } }));
+
+      expect(forged.statusCode).toBe(403);
       expect(sendMock).not.toHaveBeenCalled();
     });
   });

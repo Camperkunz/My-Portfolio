@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { fieldClass, fieldErrorClass, labelClass, requiredClass } from "../formStyles";
 import {
   AUDIENCE_MAX,
   CURRENT_SITE_MAX,
@@ -87,17 +88,6 @@ const EMPTY_DETAILS: DetailsState = {
   website_url_hp: "",
 };
 
-const labelClass =
-  "text-sm font-medium text-foreground";
-
-/** The star is drawn by CSS, so the accessible name stays clean; `required` tells screen readers. */
-const requiredClass = "after:ml-1 after:text-accent after:content-['*']";
-
-const fieldClass =
-  "w-full rounded-lg border border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors hover:border-muted-foreground/50 focus:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60";
-
-const fieldErrorClass =
-  "border-red-500/60 focus:border-red-500/60 focus-visible:ring-red-500/30";
 
 // Radio/checkbox cards: the native input stays for keyboard and screen
 // readers, the label carries the visual state.

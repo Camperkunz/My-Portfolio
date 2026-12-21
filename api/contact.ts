@@ -32,6 +32,13 @@ import {
   formatEstimate,
   type Estimate,
 } from "../src/data/services.js";
+import {
+  briefSections,
+  countLinks,
+  formatSections,
+  validateAnswers,
+  type BriefSection,
+} from "../src/data/brief.js";
 
 /**
  * Minimal structural types for the Vercel Node.js request/response helpers.
@@ -82,7 +89,6 @@ const HONEYPOT_FIELD = "website_url_hp";
 // Humans need a few seconds to fill the form; bots usually post instantly.
 const MIN_FILL_TIME_MS = 3000;
 
-const LINK_PATTERN = /https?:\/\/|www\./gi;
 const MAX_MESSAGE_LINKS = 3;
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -186,10 +192,6 @@ function readNumber(payload: Record<string, unknown>, key: string): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-function countLinks(value: string): number {
-  return value.match(LINK_PATTERN)?.length ?? 0;
-}
-
 function isJsonRequest(req: ContactRequest): boolean {
   const contentType = getHeader(req, "content-type")?.toLowerCase() ?? "";
   return contentType.split(";")[0].trim() === "application/json";
@@ -236,6 +238,8 @@ interface ContactData {
   reason: ReasonKey;
   message: string;
   brief?: BriefData;
+  /** Answers from the unlisted /brief page, which has no message field. */
+  sections?: BriefSection[];
 }
 
 /**
@@ -316,14 +320,22 @@ function validate(payload: Record<string, unknown>): { data?: ContactData; error
   if (!Object.prototype.hasOwnProperty.call(REASONS, reason)) {
     return { error: "Please choose a reason for getting in touch." };
   }
+  if (countLinks(name) > 0) {
+    return { error: "Please don't include links in your name." };
+  }
+
+  if (payload.questionnaire !== undefined) {
+    if (reason !== "freelance") return { error: "Please check your answers and try again." };
+    const { answers, error } = validateAnswers(payload.questionnaire);
+    if (!answers) return { error };
+    return { data: { name, email, reason, message: "", sections: briefSections(answers) } };
+  }
+
   if (message.length < LIMITS.message.min) {
     return { error: `Please add a message of at least ${LIMITS.message.min} characters.` };
   }
   if (message.length > LIMITS.message.max) {
     return { error: `Please keep your message under ${LIMITS.message.max} characters.` };
-  }
-  if (countLinks(name) > 0) {
-    return { error: "Please don't include links in your name." };
   }
   if (countLinks(message) > MAX_MESSAGE_LINKS) {
     return { error: `Please include no more than ${MAX_MESSAGE_LINKS} links in your message.` };
@@ -382,6 +394,28 @@ function buildEmail(data: ContactData, meta: { userAgent: string }) {
         </div>`
     : "";
 
+  const sectionsHtml = (data.sections ?? [])
+    .map(
+      ({ title, rows }) => `
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid #2a2a2a;">
+          <h2 style="margin:0 0 16px;font-size:16px;color:#ffffff;">${escapeHtml(title)}</h2>${rows
+            .map(
+              ({ label, value }) => `
+          <p style="margin:0 0 4px;font-size:13px;color:#9a9a9a;">${escapeHtml(label)}</p>
+          <p style="margin:0 0 16px;font-size:14px;white-space:pre-wrap;line-height:1.6;color:#f5f5f5;">${escapeHtml(value)}</p>`,
+            )
+            .join("")}
+        </div>`,
+    )
+    .join("");
+  const messageHtml = data.message
+    ? `
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid #2a2a2a;">
+          <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#9a9a9a;">Message</p>
+          <p style="margin:0;white-space:pre-wrap;line-height:1.6;color:#f5f5f5;">${safeMessage}</p>
+        </div>`
+    : "";
+
   const html = `<!doctype html>
 <html lang="en">
   <body style="margin:0;padding:24px;background:#0b0b0b;font-family:Montserrat,Arial,sans-serif;color:#f5f5f5;">
@@ -399,11 +433,7 @@ function buildEmail(data: ContactData, meta: { userAgent: string }) {
             <td style="padding:8px 0;color:#9a9a9a;">Email</td>
             <td style="padding:8px 0;"><a href="mailto:${safeEmail}" style="color:#ef4444;text-decoration:none;">${safeEmail}</a></td>
           </tr>
-        </table>${briefHtml}
-        <div style="margin-top:20px;padding-top:20px;border-top:1px solid #2a2a2a;">
-          <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#9a9a9a;">Message</p>
-          <p style="margin:0;white-space:pre-wrap;line-height:1.6;color:#f5f5f5;">${safeMessage}</p>
-        </div>
+        </table>${briefHtml}${sectionsHtml}${messageHtml}
       </div>
       <div style="padding:16px 24px;background:#101010;border-top:1px solid #2a2a2a;color:#777777;font-size:12px;">
         Sent ${escapeHtml(sentAt)}
@@ -421,9 +451,8 @@ function buildEmail(data: ContactData, meta: { userAgent: string }) {
     ...(brief
       ? ["", "Project brief:", ...briefRows.map(([label, value]) => `${label}: ${value}`)]
       : []),
-    "",
-    "Message:",
-    data.message,
+    ...(data.sections ? ["", formatSections(data.sections)] : []),
+    ...(data.message ? ["", "Message:", data.message] : []),
     "",
     "--",
     `Sent: ${sentAt}`,
@@ -433,7 +462,7 @@ function buildEmail(data: ContactData, meta: { userAgent: string }) {
     .join("\n");
 
   // The package name comes from the price list, never from user input.
-  const topic = brief ? `${reason} (${brief.packageName})` : reason;
+  const topic = data.sections ? "Website brief" : brief ? `${reason} (${brief.packageName})` : reason;
 
   return { html, text, topic };
 }
