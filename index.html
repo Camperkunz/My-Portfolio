@@ -12,7 +12,7 @@
     content="Websites for small businesses in Ottawa and across Canada that look good, work well and come with an admin panel you run yourself. Full-stack developer." />
 
   <meta name="author" content="Anna Nikiforova" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#070912" />
 
   <!-- Canonical URL -->
@@ -40,8 +40,10 @@
   <meta name="twitter:image:alt" content="Anna Nikiforova, full-stack developer in Ottawa" />
 
   <!-- Favicon -->
-  <link rel="icon" type="image/webp" href="/favicon.webp" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/webp" href="/favicon-black.webp" media="(prefers-color-scheme: light)" />
+  <!-- PNG and ICO: Google does not list WebP among the favicon formats it supports.
+       The disc is filled, so one icon reads on light and dark tabs alike. -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- Agentic discovery: explicit signals for Lighthouse's agentic-browsing audits

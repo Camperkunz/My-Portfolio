@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ExternalLink, Github } from "lucide-react";
 
-import BackLink from "@/components/portfolio/BackLink";
+import Breadcrumbs from "@/components/portfolio/Breadcrumbs";
 import Layout from "@/components/portfolio/Layout";
 import MissingPage from "@/components/portfolio/MissingPage";
 import ProjectCard from "@/components/portfolio/ProjectCard";
@@ -169,7 +169,13 @@ export default function ProjectPage() {
         <div className="wrapper pt-28 md:pt-36">
           {/* Above the ridge, which rises into the header from the figure below. */}
           <header className="relative z-20">
-            <BackLink to="/projects">All projects</BackLink>
+            <Breadcrumbs
+              parents={[
+                { label: "Home", to: "/" },
+                { label: "Projects", to: "/projects" },
+              ]}
+              current={name}
+            />
 
             <h1 className="mt-5 max-w-[18ch] text-balance text-4xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
               {name}

@@ -1,6 +1,7 @@
 import { build, defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { createHash } from "crypto";
 import { pathToFileURL } from "url";
 import { promises as fs } from "fs";
 import type { IncomingMessage, ServerResponse } from "http";
@@ -72,19 +73,19 @@ function applyRouteMeta(html: string, meta: RouteMeta): string {
   );
 }
 
-/** Builds sitemap.xml from the same route list that gets static shells. */
+/**
+ * Builds sitemap.xml from the same route list that gets static shells. No
+ * <priority> or <changefreq>: Google ignores both.
+ */
 function buildSitemap(routes: SeoRoute[], lastMods: Map<string, string>): string {
   const urls = routes
     .map(({ path: routePath, meta }) => {
       const loc = meta.canonical || `${SITE_URL}${routePath}`;
-      const lastmod = lastMods.get(loc);
-      const isProject = routePath.startsWith("/project/");
+      const lastmod = lastMods.get(routePath);
       const lines = [
         "  <url>",
         `    <loc>${escapeAttr(loc)}</loc>`,
         lastmod ? `    <lastmod>${escapeAttr(lastmod)}</lastmod>` : null,
-        `    <changefreq>${isProject ? "yearly" : "monthly"}</changefreq>`,
-        `    <priority>${routePath === "/" ? "1.0" : routePath === "/projects" ? "0.8" : "0.6"}</priority>`,
         "  </url>",
       ];
       return lines.filter(Boolean).join("\n");
@@ -98,21 +99,34 @@ ${urls}
 `;
 }
 
+/** Per route: a hash of what the page says, and the day it last changed. */
+type PageDates = Record<string, { hash: string; date: string }>;
+
+const PAGE_DATES_FILE = path.resolve(__dirname, "src/data/pageDates.json");
+
+/** The words of a page: title, description and the text of <main>, without markup. */
+function hashPageText(meta: RouteMeta, appHtml: string): string {
+  const main = /<main[\s\S]*<\/main>/.exec(appHtml)?.[0] ?? appHtml;
+  const text = main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return createHash("sha256").update([meta.title, meta.description, text].join("\n")).digest("hex").slice(0, 16);
+}
+
 /**
- * Reads <lastmod> values from the sitemap copied out of public/ so regenerating
- * the file adds new routes without resetting the dates of existing pages.
+ * Dates for the sitemap: a page gets today's date only when its words changed,
+ * so design and code edits do not count. `pageDates.json` is rewritten by local
+ * builds and must be committed; without it Vercel would use the deploy date.
  */
-async function readLastModified(distDir: string): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
-  try {
-    const xml = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf-8");
-    for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) {
-      map.set(match[1], match[2]);
-    }
-  } catch {
-    // No previous sitemap — the next build will pick the dates up.
+async function updatePageDates(hashes: Map<string, string>): Promise<Map<string, string>> {
+  const saved = JSON.parse(await fs.readFile(PAGE_DATES_FILE, "utf-8")) as PageDates;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+  const next: PageDates = {};
+  for (const [route, hash] of hashes) {
+    next[route] = saved[route]?.hash === hash ? saved[route] : { hash, date: today };
   }
-  return map;
+  if (JSON.stringify(next) !== JSON.stringify(saved)) {
+    await fs.writeFile(PAGE_DATES_FILE, `${JSON.stringify(next, null, 2)}\n`);
+  }
+  return new Map(Object.entries(next).map(([route, { date }]) => [route, date]));
 }
 
 /**
@@ -217,6 +231,7 @@ function seoShellsAndCssInlining(): Plugin {
       //    the same source as every other route.
       const routes = getSeoRoutes();
       const prerenderer = await loadPrerenderer(mode);
+      const hashes = new Map<string, string>();
 
       try {
         for (const route of [...routes, notFoundRoute]) {
@@ -226,7 +241,9 @@ function seoShellsAndCssInlining(): Plugin {
               : route.path === "/"
                 ? htmlPath
                 : path.join(distDir, route.path.replace(/^\//, ""), "index.html");
-          const page = injectAppHtml(applyRouteMeta(html, route.meta), await prerenderer.render(route.path));
+          const appHtml = await prerenderer.render(route.path);
+          if (isIndexable(route)) hashes.set(route.path, hashPageText(route.meta, appHtml));
+          const page = injectAppHtml(applyRouteMeta(html, route.meta), appHtml);
           await fs.mkdir(path.dirname(target), { recursive: true });
           await fs.writeFile(target, page);
         }
@@ -234,7 +251,7 @@ function seoShellsAndCssInlining(): Plugin {
         await prerenderer.close();
       }
 
-      const lastMods = await readLastModified(distDir);
+      const lastMods = await updatePageDates(hashes);
       await fs.writeFile(path.join(distDir, "sitemap.xml"), buildSitemap(routes.filter(isIndexable), lastMods));
     },
   };

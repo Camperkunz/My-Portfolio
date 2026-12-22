@@ -5,6 +5,11 @@ const uniqueEcommerce: Project = {
     title: "Unique Fabric Panels — Online Fabric Store",
     shortDescription:
         "A new Shopify store for a fabric shop, designed and built from scratch: 500+ products, 74% more visits and 42% more orders.",
+    seo: {
+        title: "Custom Shopify Store for a Fabric Shop",
+        description:
+            "Unique Fabric Panels: a custom Shopify store designed and built from scratch. 500+ products in order, 74% more visits and 42% more orders.",
+    },
     thumbnailImageUrl: "/unique/home.webp",
     imageUrl: "/unique/home.webp",
     year: "2025",

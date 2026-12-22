@@ -1,0 +1,42 @@
+{
+  "/": {
+    "hash": "6720965457e3c254",
+    "date": "2026-12-21"
+  },
+  "/projects": {
+    "hash": "306677a09f30ade6",
+    "date": "2026-12-17"
+  },
+  "/services": {
+    "hash": "dcdfc54f44fd9875",
+    "date": "2026-12-21"
+  },
+  "/project/unique-ecommerce": {
+    "hash": "546b6a44c478043e",
+    "date": "2026-12-21"
+  },
+  "/project/diana-wedding": {
+    "hash": "7ee663c194cd346f",
+    "date": "2026-12-21"
+  },
+  "/project/tuta-georgian-kitchen": {
+    "hash": "cb9f5fd3e52d0b27",
+    "date": "2026-12-21"
+  },
+  "/project/find-your-spot": {
+    "hash": "0731f5a119a67736",
+    "date": "2026-12-21"
+  },
+  "/project/cican-campus-living-labs": {
+    "hash": "5d72bd4fb6deb2a7",
+    "date": "2026-12-21"
+  },
+  "/project/portfolio": {
+    "hash": "413262562dcdbfb5",
+    "date": "2026-12-21"
+  },
+  "/project/advocacy-caot": {
+    "hash": "5eb156985c19cfa7",
+    "date": "2026-12-21"
+  }
+}

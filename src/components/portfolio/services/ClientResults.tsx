@@ -11,7 +11,7 @@ import { preloadProjectPage } from "@/hooks/useOpenProject";
 const results = [
   { id: "unique-ecommerce", client: "Unique Fabric Panels", value: "+74%", label: "store visits within 3 months" },
   { id: "diana-wedding", client: "Diana Voloshina", value: "−8 sec", label: "of loading time on phones" },
-  { id: "tuta-georgian-kitchen", client: "TUTA", value: "52 → 87", label: "mobile speed score, out of 100" },
+  { id: "tuta-georgian-kitchen", client: "TUTA", value: "52 → 100", label: "mobile speed score, out of 100" },
   { id: "cican-campus-living-labs", client: "CICan", value: "8", label: "colleges in one bilingual website" },
 ];
 

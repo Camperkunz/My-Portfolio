@@ -14,6 +14,11 @@ const tuta: Project = {
     timeline: "3 weeks",
     platform: "PHP + MySQL",
     role: "Redesign, back-end & security",
+    seo: {
+        title: "Restaurant Website with Online Ordering",
+        description:
+            "Redesign and online ordering for TUTA, a Georgian family kitchen in Ottawa: menu, payments, order alerts and an admin panel the family runs.",
+    },
     thumbnailImageUrl: "/tuta/tuta-cover.webp",
     imageUrl: "/tuta/tuta-cover.webp",
     shortDescription:

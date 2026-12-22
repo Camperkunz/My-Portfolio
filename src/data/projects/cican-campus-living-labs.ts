@@ -5,6 +5,11 @@ const cicanCampusLivingLabs: Project = {
     title: "CICan — Climate Projects Website",
     shortDescription:
         "Eight colleges sent in their climate projects. I turned all of it into one national report and one bilingual website.",
+    seo: {
+        title: "Bilingual Website for Climate Projects",
+        description:
+            "Climate projects from eight Canadian colleges, turned into one bilingual website and a national report for CICan: structure, design and front end.",
+    },
     thumbnailImageUrl: "/cican/cover.webp",
     imageUrl: "/cican/overview.webp",
     year: "2026",

@@ -5,6 +5,11 @@ const dianaWedding: Project = {
     title: "Diana Voloshina — Wedding Planner Website",
     shortDescription:
         "A new website for a wedding planner, built from scratch: it opens 8 seconds faster on phones, and she edits every page herself.",
+    seo: {
+        title: "Wedding Planner Website Design in Ottawa",
+        description:
+            "A website for Ottawa wedding planner Diana Voloshina: design, code and an editing panel. It opens 8 seconds faster on phones than the old one.",
+    },
     thumbnailImageUrl: "/diana-wedding/main.webp",
     imageUrl: "/diana-wedding/main.webp",
     year: "2026",

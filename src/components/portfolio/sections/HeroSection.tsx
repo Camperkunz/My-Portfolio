@@ -203,12 +203,13 @@ export default function HeroSection() {
       </div>
 
       <div className="wrapper relative">
-        <p className="text-base leading-snug text-foreground/80 sm:text-lg">
+        {/* The h1 says who and where, for search; the big line below is a slogan. */}
+        <h1 className="text-base leading-snug text-foreground/80 sm:text-lg">
           <span className="block text-2xl font-semibold text-foreground">{personalInfo.name}</span>{" "}
           <span className="block">Full-stack developer in Ottawa</span>
-        </p>
+        </h1>
 
-        <h1 className="mt-6 whitespace-nowrap text-[length:calc((100vw_-_3.5rem)/7.7)] font-bold text-foreground sm:text-[length:min(9vw,6.9rem)]">
+        <p className="mt-6 whitespace-nowrap text-[length:calc((100vw_-_3.5rem)/7.7)] font-bold text-foreground sm:text-[length:min(9vw,6.9rem)]">
           <span className="relative z-10 block mb-[0.12em] whitespace-normal text-[0.6em] leading-[1.05] tracking-tight sm:text-[0.555em]">
             Your vision online,
           </span>
@@ -234,8 +235,7 @@ export default function HeroSection() {
               className="pointer-events-none select-none absolute left-[-3.5em] top-[0.42em] h-auto w-[11.3em] max-w-none"
             />
           </span>
-          <span className="sr-only">. {personalInfo.name}, full-stack developer in Ottawa.</span>
-        </h1>
+        </p>
 
         <p className="relative mt-10 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
           Websites that look good, work smoothly and make running your business easier.

@@ -1,6 +1,8 @@
 import { projects } from "../data/projects";
 import { personalInfo } from "../data/personalInfo";
-import { CURRENCY, servicePackages } from "../data/services";
+import { splitProjectTitle } from "./projectTitle";
+import { educations } from "../data/educationInfo";
+import { CURRENCY, formatPrice, servicePackages } from "../data/services";
 
 /**
  * Single source of truth for per-route SEO metadata.
@@ -23,6 +25,9 @@ export const PERSON_NAME = personalInfo.name;
 export const DEFAULT_TITLE = "Anna Nikiforova — Full-Stack Web Developer in Ottawa";
 export const DEFAULT_DESCRIPTION =
   "Websites for small businesses in Ottawa and across Canada that look good, work well and come with an admin panel you run yourself. Full-stack developer.";
+
+/** Search may show full-size images next to the result, not only small ones. */
+const INDEXABLE = "index, follow, max-image-preview:large";
 
 /** Every link preview in `public/og/` is a JPG of this size: not all apps show WebP. */
 const OG_SIZE = { imageWidth: 1200, imageHeight: 630 };
@@ -96,6 +101,7 @@ const personNode = {
     "Web Accessibility",
     "Web Performance",
   ],
+  alumniOf: { "@type": "CollegeOrUniversity", name: educations[0].institution },
   sameAs: [personalInfo.github, personalInfo.linkedin],
 };
 
@@ -132,7 +138,7 @@ const homeMeta = (): RouteMeta => ({
   description: DEFAULT_DESCRIPTION,
   canonical: `${SITE_URL}/`,
   ...HOME_OG_IMAGE,
-  robots: "index, follow",
+  robots: INDEXABLE,
   ogType: "website",
   jsonLd: {
     "@context": "https://schema.org",
@@ -162,7 +168,7 @@ const projectsMeta = (): RouteMeta => {
       "Websites I designed and built for a restaurant, a fabric store, a wedding planner and national organizations: the task, the work and the results.",
     canonical: url,
     ...ogImage("projects", "Websites made by Anna Nikiforova"),
-    robots: "index, follow",
+    robots: INDEXABLE,
     ogType: "website",
     jsonLd: {
       "@context": "https://schema.org",
@@ -190,14 +196,17 @@ const projectsMeta = (): RouteMeta => {
 
 const servicesMeta = (): RouteMeta => {
   const url = `${SITE_URL}/services`;
+  const lowestPrice = Math.min(
+    ...servicePackages.filter((pkg) => pkg.group === "website").map((pkg) => pkg.price.from),
+  );
   const description =
-    "Website design and development for small businesses in Ottawa and across Canada: landing pages, business sites and Shopify stores. See prices and get an estimate.";
+    "Web design and development for small businesses in Ottawa and across Canada: landing pages, business sites and Shopify stores. Clear prices, online estimate.";
   return {
-    title: "Website Development in Ottawa: Packages — Anna Nikiforova",
+    title: `Web Design in Ottawa, Packages from ${formatPrice(lowestPrice)} | Anna Nikiforova`,
     description,
     canonical: url,
     ...ogImage("services", "Website development in Ottawa: packages and prices for small businesses"),
-    robots: "index, follow",
+    robots: INDEXABLE,
     ogType: "website",
     jsonLd: {
       "@context": "https://schema.org",
@@ -208,11 +217,14 @@ const servicesMeta = (): RouteMeta => {
           "@type": "Service",
           "@id": `${url}#service`,
           url,
-          name: "Website design and development",
+          name: "Web design and development",
           description,
           serviceType: "Web design and development",
           provider: { "@id": PERSON_ID },
-          areaServed: { "@type": "Country", name: "Canada" },
+          areaServed: [
+            { "@type": "City", name: "Ottawa" },
+            { "@type": "Country", name: "Canada" },
+          ],
           hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "Packages",
@@ -254,7 +266,7 @@ const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
     description: toDescription(description),
     canonical: url,
     ...ogImage(project.id, `${title}, a project by Anna Nikiforova`),
-    robots: "index, follow",
+    robots: INDEXABLE,
     ogType: "article",
     jsonLd: {
       "@context": "https://schema.org",
@@ -276,6 +288,16 @@ const projectMeta = (project: (typeof projects)[number]): RouteMeta => {
           author: { "@id": PERSON_ID },
           isPartOf: { "@id": WEBSITE_ID },
           mainEntityOfPage: url,
+        },
+        // Same steps as the visible breadcrumbs on the project page.
+        {
+          "@type": "BreadcrumbList",
+          "@id": `${url}#breadcrumbs`,
+          itemListElement: [
+            { name: "Home", item: `${SITE_URL}/` },
+            { name: "Projects", item: `${SITE_URL}/projects` },
+            { name: splitProjectTitle(project.title).name, item: url },
+          ].map((step, index) => ({ "@type": "ListItem", position: index + 1, ...step })),
         },
       ],
     },

@@ -37,7 +37,7 @@ describe("usePageMeta", () => {
     );
     expect(metaContent("meta[property='og:url']")).toBe(`${SITE_URL}/project/portfolio`);
     expect(metaContent("meta[property='og:title']")).toBe(title);
-    expect(metaContent("meta[name='robots']")).toBe("index, follow");
+    expect(metaContent("meta[name='robots']")).toMatch(/^index, follow/);
     expect(metaContent("meta[property='og:image']")).toMatch(/^https:\/\//);
     expect(metaContent("meta[property='og:image:width']")).toMatch(/^\d+$/);
     expect(metaContent("meta[name='twitter:image']")).toMatch(/^https:\/\//);

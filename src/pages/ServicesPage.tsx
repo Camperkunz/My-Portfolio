@@ -255,7 +255,7 @@ export default function ServicesPage() {
         <div className="wrapper pb-16 pt-28 md:pb-24 md:pt-36">
           <BackLink to="/">Back home</BackLink>
           <h1 className="mt-6 text-balance text-[2.5rem] font-extrabold leading-[1.08] md:mt-8 tracking-tight text-foreground sm:text-6xl xl:text-[4rem]">
-            Website Development in Ottawa
+            Web Design & Development in Ottawa
           </h1>
           <div className="mt-8 flex flex-col gap-x-16 gap-y-10 md:mt-10 lg:flex-row lg:items-end lg:justify-between">
             <div>

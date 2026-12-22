@@ -5,6 +5,11 @@ const findYourSpot: Project = {
     title: "Find Your Spot — Places to Go in Ottawa",
     shortDescription:
         "Three quick questions, then a deck of places to swipe through. An app for people who can't decide where to go in Ottawa.",
+    seo: {
+        title: "Web App for Finding Places in Ottawa",
+        description:
+            "Find Your Spot is a web app I designed and built: three quick questions, then a deck of 48 hand-picked places to go in Ottawa.",
+    },
     thumbnailImageUrl: "/find-your-spot/thumbnail.webp",
     imageUrl: "/find-your-spot/overview.webp",
     year: "2026",

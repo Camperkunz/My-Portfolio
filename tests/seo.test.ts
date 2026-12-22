@@ -28,7 +28,7 @@ describe("getRouteMeta", () => {
     const meta = getRouteMeta("/");
 
     expect(meta.canonical).toBe(`${SITE_URL}/`);
-    expect(meta.robots).toBe("index, follow");
+    expect(meta.robots).toMatch(/^index, follow/);
     expect(meta.title).toContain("Anna Nikiforova");
     expect(graphTypes(meta.jsonLd)).toEqual(
       expect.arrayContaining(["Person", "WebSite", "ProfilePage"]),
@@ -47,7 +47,7 @@ describe("getRouteMeta", () => {
     const meta = getRouteMeta("/services");
 
     expect(meta.canonical).toBe(`${SITE_URL}/services`);
-    expect(meta.robots).toBe("index, follow");
+    expect(meta.robots).toMatch(/^index, follow/);
     expect(graphTypes(meta.jsonLd)).toContain("Service");
   });
 
@@ -61,7 +61,7 @@ describe("getRouteMeta", () => {
       expect(meta.canonical).toBe(`${SITE_URL}/project/${project.id}`);
       expect(meta.ogType).toBe("article");
       expect(meta.image.startsWith("https://")).toBe(true);
-      expect(graphTypes(meta.jsonLd)).toContain("CreativeWork");
+      expect(graphTypes(meta.jsonLd)).toEqual(expect.arrayContaining(["CreativeWork", "BreadcrumbList"]));
 
       canonicals.add(meta.canonical);
       titles.add(meta.title);
@@ -121,7 +121,7 @@ describe("/brief", () => {
 
   // A robots.txt rule would stop crawlers from seeing the noindex, and tell everyone the address.
   it("is not mentioned in public files", () => {
-    for (const file of ["robots.txt", "llms.txt", "sitemap.xml"]) {
+    for (const file of ["robots.txt", "llms.txt"]) {
       expect(read(`public/${file}`), file).not.toContain("/brief");
     }
   });

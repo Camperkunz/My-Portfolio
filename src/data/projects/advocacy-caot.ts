@@ -5,6 +5,11 @@ const advocacyCaot: Project = {
     title: "CAOT — Advocacy Website",
     shortDescription:
         "A bold new design for the advocacy website of Canada's occupational therapists: home page, navigation and footer.",
+    seo: {
+        title: "Non-Profit Website Design: CAOT Advocacy",
+        description:
+            "A bold, accessible redesign of the advocacy website of Canada's occupational therapists, made in Figma: home page, navigation and footer.",
+    },
     thumbnailImageUrl: "/advocacy/advocacy.webp",
     imageUrl: "/advocacy/advocacy.webp",
     year: "2025",
